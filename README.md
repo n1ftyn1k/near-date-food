@@ -3,6 +3,7 @@
 - **Team:** Morning List
 - **Problem:** Near-date food
 - **Built at:** Houston Claude Code Impact Lab, December 12, 2026
+- **Demo video:** [85 seconds, with a computer-generated voice](docs/morning-list-video.mp4)
 
 ## In one line
 
@@ -148,6 +149,8 @@ by someone signed in to Claude.
 - Several rules are our guesses, not food bank policy: 10 lb of extra food per household, at most three partners per
   pallet, at least five cases per offer (fewer only to finish a pallet). They are listed in [`BRIEF.md`](BRIEF.md).
 - Decisions are saved only in the browser of the person using it. Two people would not see each other's work.
+- The demo video is made from the tool's real screens, with the pointer and zooms added afterwards and a computer-generated
+  voice. Claude's answer in it, 12 cases from "We can take a dozen", is replayed from a live run on December 12.
 
 **Data:** the organisers' invented files in [`data/organisers`](data/organisers). The tool uses `p1_inventory_on_hand.csv`,
 `shared_partners.csv`, `shared_distribution_calendar.csv` and `p3_delivery_sheets.csv`.

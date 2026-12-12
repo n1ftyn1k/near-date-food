@@ -1,6 +1,6 @@
 # Brief
 
-Status: **near-date food** chosen; first version works end to end on sample data.
+Status (14:27): **near-date food** chosen; tool works end to end on sample data, Claude buttons tested live. An 85-second narrated video is made. Left: watch it, share the links, submit.
 
 ## Where we are (saved 1:00 PM, 12 December)
 **Links (private to the user until they share them)**
