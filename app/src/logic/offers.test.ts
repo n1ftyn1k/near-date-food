@@ -1,16 +1,16 @@
 import { expect, test } from 'vitest'
-import { checkDraft, checkReply, offersByPartner, offerText, planCsv } from './offers'
+import { checkDraft, checkReply, offersByPartner, offerText, inSentence, plainName, planCsv } from './offers'
 import { makePlan, type Data, type Pallet } from './plan'
 
 const today = '2026-12-11'
 const pallet = (o: Partial<Pallet>): Pallet => ({
   id: 'PID1', item: 'BREAD ASST', category: 'Bakery', storage: 'Dry', source: '', location: 'D-1', daysLeft: 1, dateFrom: 'label',
-  labelDate: '', received: '', donated: '', sortedOn: '', freeCases: 12, lbPerCase: 10, posted: true, ...o,
+  labelDate: '', received: '', donated: '', sortedOn: '', cases: 12, promised: 0, freeCases: 12, lbPerCase: 10, posted: true, ...o,
 })
 const data: Data = {
   today, stops: [], problems: [],
   pallets: [pallet({}), pallet({ id: 'PID2', item: 'PASTRY', daysLeft: 0, freeCases: 8, dateFrom: 'estimate' }), pallet({ id: 'OLD', daysLeft: -2 })],
-  partners: [{ id: 'P-020', type: 'Church pantry', town: '', picksUp: true, cooler: false, freezer: false, coldPallets: 0, dryPallets: 5, sameDay: 'yes' }],
+  partners: [{ id: 'P-020', type: 'Church pantry', town: '', picksUp: true, cooler: false, freezer: false, coldPallets: 0, dryPallets: 5, sameDay: 'yes', extra: false, extraLb: null }],
   distributions: [{ date: today, partnerId: 'P-020', type: 'Pantry day', doors: '13:00', households: 100, palletsPlanned: 0 }],
 }
 const plan = makePlan(data)
@@ -22,14 +22,14 @@ test('one offer per partner, soonest food first', () => {
 })
 test('the message has the facts and says which date is only an estimate', () => {
   const t = offerText(offer, today)
-  expect(t).toContain('12 cases of BREAD ASST, about 120 lb')
+  expect(t).toContain('12 cases of assorted bread, about 120 lb')
   expect(t).toContain('Friday, December 11 at 1:00 PM')
   expect(t).toContain('Our estimate is that it keeps until: Friday, December 11')
 })
 test('an AI draft with a new number or a missing item is caught', () => {
   expect(checkDraft(offerText(offer, today), offer, today)).toEqual([])
   expect(checkDraft(offerText(offer, today) + ' Call 555.', offer, today)[0]).toContain('555')
-  expect(checkDraft('We have 12 cases of bread', offer, today)[0]).toContain('8 cases of PASTRY')
+  expect(checkDraft('We have 12 cases of bread', offer, today)[0]).toContain('8 cases of pastry')
 })
 test('a reply can never accept more than was offered', () => {
   expect(checkReply({ clear: true, cases: { PID1: 5, PID2: 8 }, note: '' }, offer.lines)).toEqual({ clear: true, cases: { PID1: 5, PID2: 8 }, note: '' })
@@ -40,6 +40,14 @@ test('the spreadsheet lists held food as held, never with a partner', () => {
   const csv = planCsv(plan, today, () => 'sent').split('\r\n')
   expect(csv).toHaveLength(4)
   expect(csv[3]).toContain('OLD')
-  expect(csv[3]).toContain('Hold for staff check')
+  expect(csv[3]).toContain('Waste, take out')
   expect(csv[3]).not.toContain('P-020')
+})
+
+test('warehouse names become plain words', () => {
+  expect(plainName('BERRIES ASST CLAMSHELL')).toBe('Assorted berries in plastic boxes')
+  expect(plainName('SANDWICHES/SALADS RTE')).toBe('Sandwiches and salads ready to eat')
+  expect(plainName('TEFAP CHEESE LOAF 2#')).toBe('TEFAP cheese loaf 2 lb')
+  expect(inSentence('TEFAP CHEESE LOAF 2#')).toBe('TEFAP cheese loaf 2 lb')
+  expect(plainName('MILK 1/2 GAL')).toBe('Milk half gallon')
 })

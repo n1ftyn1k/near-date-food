@@ -6,35 +6,38 @@
 
 ## In one line
 
-For the food bank staff member who places short-life food each morning: one list of what must move in the next three
-days, which partners could take it and why, and a message to each partner ready to approve.
+For operations staff at the food bank: pick a food that must go out soon, see the top partners who can take it and why, and
+copy a message that is already written.
 
-![The tool's first screen: 22,281 lb of food needs a home by Monday](docs/screenshot.png)
+![The tool's first screen: two foods must go out today, with a colored tile for each day](docs/screenshot.png)
+
+![One food, one partner at a time: the reasons, one main button, and a drawing of the pallet that turns green as partners say yes](docs/screenshot-partner.png)
 
 ## Who it's for
 
-The Retail Sourcing Coordinator at Montgomery County Food Bank. Bread, fruit and deli food can't wait for the normal
+Operations staff at Montgomery County Food Bank. A staff member told us on the day that operations would use it, and that they
+are not tech savvy, so each screen asks for one thing in plain words. Bread, fruit and deli food can't wait for the normal
 ordering cycle, so today it moves by what staff know about each partner. There is no set system for it. With this, the same
-list comes out whoever is in that morning. We picked this person from the organisers' brief; staff have not confirmed
-that they would own the tool.
+list comes out whoever is in that morning.
 
 ## What it does
 
 1. **What must move.** Reads the morning pallet export and lists food with three days or less left, soonest first. Food
-   already past its date is held apart for a staff check and is never offered.
-2. **Who could take it.** Suggests up to three partners per pallet, with the reason: they hand out food in time, they can
-   store it, and a truck is going there or they collect.
-3. **The offers.** One message per partner. Claude can rewrite it in English or Spanish, and can read the partner's reply
-   and fill in the cases. If a partner says no, the food goes to the next partner.
-4. **The warehouse sheet.** A page to print for the dock, and a spreadsheet of the whole plan.
+   past its date is never offered. It is listed as waste to take out, after a person checks the label.
+2. **Who can take it.** Pick a food and see up to three partners, best first, with the reasons ticked: open in time, can store
+   it, can get it, and on the food bank's list of partners who take extra food.
+3. **The offers.** One message per partner. Claude can rewrite it in English or Spanish, and can read a long reply
+   and fill in the cases. Staff click yes, only some, or no. If a partner says no, the food goes to the next partner.
+4. **The dock sheet.** A page to print for the dock, and a spreadsheet of the whole plan.
 
-On the sample morning, 34 pallets (22,281 lb) must move by Monday. The tool finds 40 partners who could take 22,051 lb.
+On the sample morning, 34 pallets (22,281 lb) must move by Monday. The tool finds 42 partners who could take
+20,333 lb. The other 1,948 lb is shown as still needing a home.
 
 ### One morning, step by step
 
 ![Eleven numbered steps across four columns: office staff, the web page, Claude, and the partner and dock](docs/workflow.svg)
 
-Email stays outside the tool. Staff send each offer from their own email and paste the reply back in.
+Email stays outside the tool. Staff send each offer from their own email, then click what the partner said.
 
 ### How it picks partners
 
@@ -48,11 +51,13 @@ Then points put them in order. Equal points: most households first.
 
 | Reason | Points |
 |---|---|
+| On the food bank's extra-food list | 4 |
 | Takes same-day offers | 3 (1 if "call first", 0 if not known) |
 | Our truck already goes there / they collect / neither | 2 / 1 / minus 2 |
 | Hands out food today | 1 |
 
-The points and limits are our guesses until food bank staff confirm them.
+The food bank told us they are making the extra-food list now. Our version of it is invented. If the list says how many pounds a
+partner can take, the tool uses that. If not, it guesses 10 lb per household. The points are our guesses too.
 
 ### Questions people ask
 
@@ -60,7 +65,8 @@ The points and limits are our guesses until food bank staff confirm them.
 - **Is there an API or a server?** No. It is one web page. Claude is reached through the user's own Claude sign-in, so there is no
   API key.
 - **Does it read Excel?** CSV only. Excel can save a sheet as CSV.
-- **What happens to past-date food?** The tool lists it and stops. Staff inspect it by hand and decide.
+- **What happens to past-date food?** Staff told us it is waste and is thrown away. The tool lists it to take out, and warns if
+  some of it was promised to an order. If the label has no date, it says to look first, because our date is only an estimate.
 - **Does it work without Claude?** Yes. It uses a standard message, and staff type in the cases themselves.
 
 ## What it means for you
@@ -76,10 +82,12 @@ It is a working first version, not a finished product. It has only run on invent
 
 1. Download [`near-date-food.html`](near-date-food.html) (use the "Download raw file" button).
 2. Double-click it. It opens in your browser with the sample data. There is nothing to install.
-3. Click **Write the offers to partners**, read a message, and click **Approve and copy message**.
-4. Open **Warehouse sheet** to see what the dock would get.
+3. Click a food. The tool names the best partner and says why. Click **Show me the message**, then **Copy this message**.
+4. Click what the partner said: **Yes, all of it**, **Only some** or **No**.
+   The drawing of the pallet turns green as cases are placed, and the tool moves you to the next partner.
+5. Open **Dock sheet** to see what the dock would get.
 
-To use other files, click **Change the files or see the rules** and choose CSV files with the same columns as the samples.
+To use other files, click **Open today's files, or see the rules** and choose CSV files with the same columns as the samples.
 
 The downloaded file uses a standard message. The Claude buttons work only when the same page is opened as a Claude artifact
 by someone signed in to Claude.
@@ -90,10 +98,11 @@ by someone signed in to Claude.
 
 - Reading the CSV files, ranking the pallets, matching partners, and every number on screen.
 - Claude's rewrites in English and Spanish, and reading a partner's reply, in the artifact version.
-- The approve, yes, part-yes and no steps, the warehouse sheet and the spreadsheet.
+- The copy, yes, only some and no steps, the dock sheet and the spreadsheet.
 
 **Faked, missing or guessed:**
 
+- The extra-food list is our own invention, in [`data/sample`](data/sample). The real one is not finished, so its columns may differ.
 - All the data is invented sample data. Nothing is connected to the food bank's systems.
 - The tool does not send anything. A person copies the message and sends it.
 - Several rules are our guesses, not food bank policy: 10 lb of extra food per household, at most three partners per
@@ -113,20 +122,27 @@ Code then checks Claude. It flags a number in the draft that was not in the offe
 offered. A person approves every message and every answer. Claude runs on the signed-in user's own account, so there is no
 API key.
 
-What a person still decides: whether past-date food is safe, which partners to drop, what gets sent, and where food goes.
+What a person still decides: whether food with no label date is still good, which partners to drop, what gets sent, and where food goes.
 
 ## What the food bank would need to use this
 
 - A morning CSV export of pallets on hand with item, date, storage and free cases. Which date fields a real record holds is
   not known yet.
+- The list of partners who take extra food, with a partner number and, if known, pounds per day.
 - The partner list with storage and same-day details, and the distribution calendar, kept up to date.
 - One named staff member to run it each morning, and Claude access for that person if they want the rewrites.
 - Staff to confirm or change the guessed rules.
 
 ## What we'd build next
 
-- Set the rules with staff, then compare its list with what they chose on a real morning.
-- A shared record of who said yes, so the list learns which partners usually can.
+| | Today | Next | Later, if the food bank agrees |
+|---|---|---|---|
+| **Files** | Staff open exports | Exports land in one shared folder each morning | A read-only link to the warehouse system |
+| **People** | One person, one browser | One shared list for everyone on shift | A history of who said yes, so the list learns |
+| **Messages** | Copy and paste | Drafts appear in staff email | Partners tap yes or no on a link |
+| **Waste** | Listed to take out | Pounds thrown away, counted each week | See which foods are often too late, and act sooner |
+
+First step: set the rules with staff, then compare the list with what they chose on a real morning.
 
 ## For developers
 

@@ -1,13 +1,13 @@
 import { expect, test } from 'vitest'
-import { addDays, buildData, detectKind, makePlan, matchPartners, olderButFresher, totals, type Data, type Distribution, type Pallet, type Partner } from './plan'
+import { addDays, buildData, detectKind, makePlan, matchPartners, olderButFresher, totals, waste, type Data, type Distribution, type Pallet, type Partner } from './plan'
 
 const today = '2026-12-11' // a Friday
 const pallet = (o: Partial<Pallet> = {}): Pallet => ({
   id: 'A', item: 'BERRIES', category: 'Produce', storage: 'Refrigerated', source: '', location: 'C-1', daysLeft: 1, dateFrom: 'label',
-  labelDate: '', received: '', donated: '', sortedOn: '', freeCases: 20, lbPerCase: 10, posted: true, ...o,
+  labelDate: '', received: '', donated: '', sortedOn: '', cases: 20, promised: 0, freeCases: 20, lbPerCase: 10, posted: true, ...o,
 })
 const partner = (o: Partial<Partner> = {}): Partner => ({
-  id: 'P1', type: 'Church pantry', town: 'Conroe', picksUp: true, cooler: true, freezer: false, coldPallets: 2, dryPallets: 2, sameDay: 'yes', ...o,
+  id: 'P1', type: 'Church pantry', town: 'Conroe', picksUp: true, cooler: true, freezer: false, coldPallets: 2, dryPallets: 2, sameDay: 'yes', extra: false, extraLb: null, ...o,
 })
 const dist = (o: Partial<Distribution> = {}): Distribution => ({ date: today, partnerId: 'P1', type: 'Pantry day', doors: '13:00', households: 100, palletsPlanned: 0, ...o })
 const data = (o: Partial<Data> = {}): Data => ({ today, pallets: [pallet()], partners: [partner()], distributions: [dist()], stops: [], problems: [], ...o })
@@ -103,4 +103,25 @@ test('promised cases are taken off, a blank weight and a double pallet are repor
 test('files are recognised by their columns', () => {
   expect(detectKind(Object.keys(row))).toBe('pallets')
   expect(detectKind(['a', 'b'])).toBe(null)
+})
+
+const partnerRow = (id: string, same = '') => ({ partner_id: id, type: 'Church pantry', town: 'Conroe', gets_food_by: 'Pickup at MCFB dock', has_cooler: 'yes', has_freezer: 'no', cold_storage_pallets: '2', dry_storage_pallets: '2', can_take_same_day_offer: same })
+test('the extra-food list is recognised, and rows that do not fit are reported', () => {
+  expect(detectKind(['partner_id', 'extra_lb'])).toBe('extra')
+  const d = buildData({ pallets: [], calendar: [], deliveries: [], partners: [partnerRow('P1'), partnerRow('P2', 'no'), partnerRow('P3')], extra: [{ partner_id: 'P1', extra_lb: '300' }, { partner_id: 'P2', extra_lb: '' }, { partner_id: 'P9', extra_lb: '5' }] }, today)
+  expect(d.partners.map(p => [p.extra, p.extraLb])).toEqual([[true, 300], [true, null], [false, null]])
+  expect(d.problems).toHaveLength(2)
+})
+test('a partner on the extra-food list comes before an equal partner, and their amount replaces our guess', () => {
+  const partners = [partner(), partner({ id: 'P2', extra: true, extraLb: 80 })]
+  const d = data({ partners, distributions: [dist({ households: 500 }), dist({ partnerId: 'P2', households: 5 })] })
+  expect(makePlan(d).urgent[0].lines.map(l => [l.partnerId, l.cases])).toEqual([['P2', 8], ['P1', 12]])
+  const unknown = { ...d, partners: [partner({ id: 'P2', extra: true })] }
+  expect(makePlan(unknown).urgent[0].lines.map(l => l.cases)).toEqual([5])
+})
+test('past the label date is waste, past our estimate needs a look, and the whole pallet is weighed', () => {
+  const plan = makePlan(data({ pallets: [pallet({ daysLeft: -2, promised: 6, freeCases: 14 }), pallet({ id: 'B', daysLeft: -1, dateFrom: 'estimate' })] }))
+  expect(waste(plan).takeOut.map(p => p.id)).toEqual(['A'])
+  expect(waste(plan).lookFirst.map(p => p.id)).toEqual(['B'])
+  expect(totals(plan).checkLbs).toBe(400)
 })

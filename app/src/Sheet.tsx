@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { insideClaude, saveFile } from './claude'
-import { longDate, partnerName, planCsv, useBy, type Offer, type Status } from './logic/offers'
-import { clock, palletLbs, type Plan } from './logic/plan'
+import { casesWord, longDate, partnerName, planCsv, useBy, type Offer, type Status } from './logic/offers'
+import { clock, waste, wholeLbs, type Pallet, type Plan } from './logic/plan'
 
 const PAPER = 'body{font:12pt/1.4 Arial,sans-serif;margin:12mm}table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;padding:5px 10px 5px 0;border-bottom:1px solid #999}tr{break-inside:avoid}.tick{display:inline-block;width:16px;height:16px;border:2px solid #000}'
 
@@ -10,19 +10,24 @@ export function Sheet({ plan, offers, today, statusOf, sample }: { plan: Plan; o
   const [note, setNote] = useState('')
   const yes = offers.filter(o => statusOf(o.partnerId) === 'accepted')
   const waiting = offers.filter(o => statusOf(o.partnerId) === 'sent').length
+  const w = waste(plan)
+  const late = (title: string, list: Pallet[]) => list.length > 0 && <>
+    <h3 className="mt-8 text-2xl">{title}</h3>
+    <div className="overflow-x-auto"><table className="sheet"><thead><tr><th>Done</th><th>Location</th><th>Pallet and item</th><th>Weight</th><th>Date</th></tr></thead>
+      <tbody>{list.map(p => <tr key={p.id}><td><span className="tick" /></td><td><b>{p.location}</b></td><td><b>{p.item}</b><br />{p.id}{p.promised > 0 && <><br /><b>{casesWord(p.promised)} promised to an order</b></>}</td><td>{Math.round(wholeLbs(p)).toLocaleString('en-US')} lb</td><td>{useBy(p, today)}</td></tr>)}</tbody></table></div></>
   async function print() {
     if (!insideClaude()) return window.print()
-    setNote(await saveFile(`warehouse-sheet-${today}.html`, `<!DOCTYPE html><meta charset="utf-8"><title>Warehouse sheet</title><style>${PAPER}</style>${paper.current!.innerHTML}`, 'text/html') || 'Saved. Open the file and print it.')
+    setNote(await saveFile(`dock-sheet-${today}.html`, `<!DOCTYPE html><meta charset="utf-8"><title>Dock sheet</title><style>${PAPER}</style>${paper.current!.innerHTML}`, 'text/html') || 'Saved. Open the file and print it.')
   }
   return (
     <div>
       <div className="flex flex-wrap gap-3 print:hidden">
-        <button className="btn" onClick={print}>{insideClaude() ? 'Download the sheet to print' : 'Print the warehouse sheet'}</button>
+        <button className="btn" onClick={print}>{insideClaude() ? 'Download the sheet to print' : 'Print the dock sheet'}</button>
         <button className="btn2" onClick={async () => setNote(await saveFile(`near-date-plan-${today}.csv`, '﻿' + planCsv(plan, today, statusOf), 'text/csv'))}>Download the full list as a spreadsheet</button>
       </div>
       {note && <p role="status" className="mt-2 font-semibold print:hidden">{note}</p>}
       <div ref={paper} className="mt-8 max-w-4xl print:mt-0">
-        <h2 className="text-3xl">Warehouse sheet, {longDate(today)}</h2>
+        <h2 className="text-3xl">Dock sheet, {longDate(today)}</h2>
         {sample && <p><b>Sample data, not real pallets.</b></p>}
         <h3 className="mt-6 text-2xl">Pull these pallets</h3>
         {yes.length === 0 ? <p>No partner has said yes yet.{waiting > 0 && ` ${waiting} ${waiting === 1 ? 'offer is' : 'offers are'} waiting for a reply.`}</p> : (
@@ -30,10 +35,8 @@ export function Sheet({ plan, offers, today, statusOf, sample }: { plan: Plan; o
             <tbody>{yes.flatMap(o => o.lines.map(l => (
               <tr key={o.partnerId + l.palletId}><td><span className="tick" /></td><td><b>{l.pallet.location}</b></td><td><b>{l.pallet.item}</b><br />{l.palletId}, use by {useBy(l.pallet, today)}</td><td><b>{l.cases}</b></td>
                 <td><b>{partnerName(o.partnerId)}</b><br />{o.match.needsTruck ? 'Needs a truck, ask Transportation' : o.match.reasons[2]}<br />Doors {longDate(o.match.dist.date)}, {clock(o.match.dist.doors)}</td></tr>)))}</tbody></table></div>)}
-        <h3 className="mt-8 text-2xl">Do not move, waiting for a staff check</h3>
-        {plan.checkFirst.length === 0 ? <p>None today.</p> : (
-          <div className="overflow-x-auto"><table className="sheet"><thead><tr><th>Checked</th><th>Location</th><th>Pallet and item</th><th>Weight</th><th>Why</th></tr></thead>
-            <tbody>{plan.checkFirst.map(p => <tr key={p.id}><td><span className="tick" /></td><td><b>{p.location}</b></td><td><b>{p.item}</b><br />{p.id}</td><td>{Math.round(palletLbs(p))} lb</td><td>Past {p.dateFrom === 'label' ? 'the label date' : 'our estimate'}, {useBy(p, today)}</td></tr>)}</tbody></table></div>)}
+        {late('Take out: past the date on the label', w.takeOut)}
+        {late('Look first: no label date, past our estimate', w.lookFirst)}
       </div>
     </div>
   )

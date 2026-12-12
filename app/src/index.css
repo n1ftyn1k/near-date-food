@@ -19,15 +19,21 @@
 body { margin: 0; background: #fff; color: var(--color-ink); font-family: var(--font-sans); font-size: 18px; line-height: 1.5; }
 h1, h2, h3 { font-family: var(--font-label); font-weight: 700; line-height: 1.12; text-wrap: balance; }
 :focus-visible { outline: 3px solid #d97a00; outline-offset: 2px; }
+[tabindex="-1"]:focus-visible { outline: none; }
 
 @layer components {
   .btn { min-height: 48px; padding: 8px 20px; border-radius: 6px; font-weight: 600; cursor: pointer; background: var(--color-act); color: #fff; }
+  .btn:hover:not(:disabled) { background: #0f2d4f; }
+  .btn2:hover:not(:disabled) { background: var(--color-panel); }
   .btn:disabled, .btn2:disabled { opacity: .55; cursor: default; }
   .btn2 { min-height: 48px; padding: 8px 18px; border-radius: 6px; font-weight: 600; cursor: pointer; border: 2px solid var(--color-act); color: var(--color-act); background: #fff; }
+  .big { min-height: 60px; padding: 12px 28px; font-size: 1.35rem; line-height: 1.2; }
   .link { min-height: 44px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; color: var(--color-act); cursor: pointer; }
   .field { min-height: 48px; padding: 8px 12px; border: 2px solid #7b8894; border-radius: 6px; background: #fff; }
 }
 table.sheet { border-collapse: collapse; width: 100%; }
 table.sheet th, table.sheet td { text-align: left; vertical-align: top; padding: 8px 10px 8px 0; border-bottom: 1px solid var(--color-line); }
 .tick { display: inline-block; width: 20px; height: 20px; border: 2px solid currentColor; }
+rect.case { transition: fill .5s; }
+@media (prefers-reduced-motion: reduce) { rect.case { transition: none; } }
 @media print { @page { margin: 12mm } body { font-size: 12pt } table.sheet tr { break-inside: avoid } }

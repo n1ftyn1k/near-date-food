@@ -2,14 +2,14 @@
 
 Status: **near-date food** chosen; first version works end to end on sample data.
 
-## Where we are (saved 10:41 AM, 12 December)
+## Where we are (saved 11:50 AM, 12 December)
 **Links (private to the user until they share them)**
 - Tool: https://claude.ai/artifact/JdwKu8S8ZkyqUGWokZx4eA (built from `app/`, file `app/dist/index.html`)
 - Explainer: https://claude.ai/artifact/EDaQ8QTrEWtB9kqFProEHN (from `docs/explainer.html`)
 - Food bank conversation: https://claude.ai/artifact/HE7eE1b52r5f52NcGUKg39 (from `docs/food-bank-conversation.html`). The user taps
   in staff answers, copies them and pastes them into the chat. Record them under "Answers from staff".
 
-**Done:** ranking, matching, offers, reply reading, warehouse sheet, spreadsheet, opening your own files. 27 tests pass.
+**Done:** ranking, matching, one screen per food with its top partners, extra-food list, waste list, reply reading, dock sheet, spreadsheet, opening your own files. 31 tests pass.
 Checked in a browser at 1280 and 390 px.
 
 **Checked with real Claude** in the user's Chrome, about 10:50: English rewrite, Spanish rewrite, and reading a partial reply
@@ -17,7 +17,10 @@ Checked in a browser at 1280 and 390 px.
 
 **Also checked** from a clean copy: install, 27 tests, build, copy message, spreadsheet download, printed sheet (2 pages).
 
-**Not checked:** the download buttons inside the published Claude page.
+**Redesigned at noon for operations staff:** day tiles, one partner and one main button at a time, a pallet drawing that turns green,
+"Next food" at the end. Checked on laptop, phone and keyboard only.
+
+**Not checked:** no one from operations has tried it yet, and the download buttons inside the published Claude page.
 
 **Next, in order**
 1. Done: Claude works in the published tool.
@@ -88,10 +91,10 @@ explained in its `README.md`. All of it is invented. The answer keys (problem 4 
 ## Our problem in one sentence
 **Problem 1, Near-date food.** Every morning some food has days left, and where it goes depends on which staff member
 is in and who they know. We give staff one list of what must move, who could take it and why, with the offers drafted.
-Status: no food bank staff answers yet.
+Status: staff said the flow looks good (about 11:40).
 
 ## The one user
-The **Retail Sourcing Coordinator** (office staff, has Claude). Also the suggested owner. Not confirmed, ask staff.
+**Operations staff**, named by food bank staff on the day. Not tech savvy, so screens must be very simple. Exact owner not known.
 The warehouse lead gets a printed sheet. The partner gets an ordinary text or email.
 
 ## The main flow (3 to 5 steps)
@@ -116,7 +119,9 @@ The export is from 6:30 AM on Friday 11 December 2026, so "today" in the app is 
 | Rule | Value used | Why |
 |---|---|---|
 | Which pallets are urgent | 3 days or less left | Covers a Friday to Monday gap; the calendar has no Sunday distributions |
-| Past date or past estimate | Never offered, listed for a staff check | Food safety calls stay with staff |
+| Past the label date | Never offered, listed as "take out" | Staff said it is thrown away; a person confirms |
+| No label date, past our estimate | Never offered, listed as "look first" | The date is only an estimate |
+| On the extra-food list | 4 points, and its `extra_lb` replaces the 10 lb guess | Our guess at how to use the coming list |
 | Extra food a partner can hand out | 10 lb per expected household | Guess |
 | Most partners per pallet | 3 | Guess, keeps picking simple |
 | Smallest offer | 5 cases, or all that is left | Guess, nobody drives for one case |
@@ -133,4 +138,11 @@ The export is from 6:30 AM on Friday 11 December 2026, so "today" in the app is 
 5. Who would own this tool and run it each morning?
 
 ## Answers from staff
-None yet.
+From a food bank staff member the user spoke to, reported at about 11:40 AM, 12 December. Name and role not noted.
+- The flow looks good.
+- **Who would use it:** Operations, probably not him. They are not tech savvy, so it must be very easy to understand.
+- **What they need to see:** for each food, the top partners it can go to.
+- **Coming soon:** they are working on a list of partners who can take extra food. Its columns are not known. We assume
+  `partner_id` and `extra_lb`, and use an invented sample in `data/sample/extra_food_partners.csv`.
+- **Food past its date** is waste and is thrown away.
+Still open: how much extra a partner can take (10 lb per household is our guess), who exactly runs it, how many people at once.
