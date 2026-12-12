@@ -25,6 +25,7 @@ export default function App() {
   const [tab, setTab] = useState<'list' | 'replies' | 'sheet'>('list')
   const [foodId, setFoodId] = useState<string | null>(null)
   const [day, setDay] = useState<DayPick | null>(null)
+  const [clearing, setClearing] = useState(false)
   const claude = useClaude()
   const key = `near-date|${today}|${files.pallets?.name}|${files.pallets?.rows.length}`
   const [saved, setSaved] = useState(() => ({ key, d: load(key) }))
@@ -88,6 +89,9 @@ export default function App() {
             <p className="mt-1 text-soft">Files stay on this computer.</p>
             <ul className="mt-3">{(Object.keys(KINDS) as FileKind[]).map(k => <li key={k}><b>{KINDS[k]}:</b> {files[k] ? `${files[k].name}, ${files[k].rows.length} rows` : <span className={k === 'deliveries' || k === 'extra' ? '' : 'font-semibold text-bad'}>{k === 'deliveries' || k === 'extra' ? 'not opened' : 'still needed'}</span>}</li>)}</ul>
             <label className="mt-3 flex flex-wrap items-center gap-3 font-semibold">Morning of <input className="field font-normal" type="date" value={today} onChange={e => setToday(e.target.value)} /></label>
+            {(Object.keys(decisions.offers).length > 0 || decisions.declined.length > 0) && <p className="mt-2">{clearing
+              ? <>This removes every answer saved for this day. <button className="link ml-2 text-bad" onClick={() => { decide({ offers: {}, declined: [] }); setClearing(false); setDay(null) }}>Yes, start over</button><button className="link ml-6" onClick={() => setClearing(false)}>Keep them</button></>
+              : <button className="link" onClick={() => setClearing(true)}>Start this day over</button>}</p>}
             {!isSample && <button className="link mt-2" onClick={() => { const s = sampleFiles(); setFiles(s); setIsSample(true); setToday(newestDay(s)); setErrors([]) }}>Go back to the sample data</button>}
           </div>
           <div><p className="font-semibold">Rules used. Food bank staff have not confirmed these yet.</p>
