@@ -40,12 +40,19 @@ export function plainName(item: string): string {
 export const inSentence = (item: string) => plainName(item).replace(/^[A-Z](?![A-Z])/, c => c.toLowerCase())
 /** "Friday, December 11" becomes "Fri, Dec 11". */
 export const shortDate = (iso: string) => longDate(iso).replace(/^(\w{3})\w*, (\w{3})\w*/, '$1, $2')
+const AREAS: Record<string, string> = { C: 'cooler', D: 'dry storage', F: 'freezer' }
+/** "C-04-3" becomes "cooler, rack C-04-3", so nobody has to know the letters. */
+export function place(location: string): string {
+  if (location === 'DOCK') return 'on the dock, not put away yet'
+  const area = AREAS[location.split('-')[0]]
+  return area ? `${area}, rack ${location}` : location
+}
 export const casesWord = (n: number) => `${n} ${n === 1 ? 'case' : 'cases'}`
 
 export function howItGetsThere(m: Match): string {
   if (m.dist.type === 'Mobile market') return 'We would add it to the food we already drop at your market.'
   if (m.needsTruck) return 'We will confirm how it gets to you if you can take it.'
-  return m.reasons[2].startsWith('Our truck') ? 'Our truck is already coming to you today and could bring it.' : 'Please collect it from our dock.'
+  return m.reasons[2].startsWith('Our truck') ? 'Our truck is already coming to you today and could bring it.' : 'Please pick it up at our dock.'
 }
 
 /** The standard message. Works with no AI and no internet. */
@@ -54,7 +61,7 @@ export function offerText(o: Offer, today: string): string {
   return [
     `Hello ${partnerName(o.partnerId)},`, '',
     `Montgomery County Food Bank has food that needs to go out soon, and it could fit your ${d.type.toLowerCase()} on ${longDate(d.date)} at ${clock(d.doors)}:`, '',
-    ...o.lines.map(l => `- ${casesWord(l.cases)} of ${inSentence(l.pallet.item)}, about ${Math.round(l.lbs)} lb, ${keep(l.pallet.storage)}. ${l.pallet.dateFrom === 'label' ? 'Date on label' : 'Our estimate is that it keeps until'}: ${useBy(l.pallet, today)}.`), '',
+    ...o.lines.map(l => `- ${casesWord(l.cases)} of ${inSentence(l.pallet.item)}, about ${Math.round(l.lbs)} lb, ${keep(l.pallet.storage)}. ${l.pallet.dateFrom === 'label' ? 'Date on label' : 'No date on the label. Our estimate'}: ${useBy(l.pallet, today)}.`), '',
     howItGetsThere(o.match), '',
     'Can you take it? Please reply YES, NO, or how many cases you can use.', '', 'Thank you,', 'Montgomery County Food Bank',
   ].join('\n')
@@ -117,7 +124,7 @@ export function checkReply(raw: unknown, lines: OfferLine[]): ReadReply {
 }
 
 export type Status = 'suggested' | 'sent' | 'accepted'
-export const STATUS: Record<Status, string> = { suggested: 'Suggested, not approved', sent: 'Sent, waiting for reply', accepted: 'Partner said yes' }
+export const STATUS: Record<Status, string> = { suggested: 'Not asked yet', sent: 'Asked, no answer yet', accepted: 'Said yes' }
 
 /** The whole plan as a spreadsheet, one row per pallet and partner, plus what has no home and what needs a check. */
 export function planCsv(plan: Plan, today: string, statusOf: (partnerId: string) => Status): string {
@@ -129,6 +136,6 @@ export function planCsv(plan: Plan, today: string, statusOf: (partnerId: string)
     ...u.lines.map(l => ({ ...base(u.pallet), cases: l.cases, lbs: Math.round(l.lbs), partner_id: l.partnerId, status: STATUS[statusOf(l.partnerId)], why: u.matches.find(m => m.partner.id === l.partnerId)?.reasons.join('; ') ?? '' })),
     ...(u.unplacedCases > 0 ? [{ ...base(u.pallet), cases: u.unplacedCases, lbs: Math.round(u.unplacedCases * u.pallet.lbPerCase), partner_id: '', status: 'No partner found', why: 'Staff to place' }] : []),
   ])
-  const held = plan.checkFirst.map(p => ({ ...base(p), cases: p.cases, lbs: Math.round(p.cases * p.lbPerCase), partner_id: '', status: p.dateFrom === 'label' ? 'Waste, take out' : 'Look first', why: (p.dateFrom === 'label' ? 'Past the date on the label' : 'No label date, past our estimate') + (p.promised ? `; ${casesWord(p.promised)} promised to an order` : '') }))
+  const held = plan.checkFirst.map(p => ({ ...base(p), cases: p.cases, lbs: Math.round(p.cases * p.lbPerCase), partner_id: '', status: p.dateFrom === 'label' ? 'Past label date, throw out' : 'Look first', why: (p.dateFrom === 'label' ? 'Past the date on the label' : 'No label date, past the estimated date') + (p.promised ? `; ${casesWord(p.promised)} promised to an order` : '') }))
   return Papa.unparse([...rows, ...held])
 }

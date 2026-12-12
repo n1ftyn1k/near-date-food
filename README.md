@@ -26,7 +26,7 @@ The tool has four numbered screens, with one clear next step on each.
 
 1. **Open lists.** Staff open the morning's files. The tool ticks off each list and says which are still missing.
 2. **Move food.** It lists every pallet with three days or less left, soonest first. Food past its date is never offered. It is
-   listed as waste to take out, after a person checks the label. Pick a pallet and see up to three partners, best first, with the reasons ticked: open in time, can store
+   listed as waste to throw out, after a person checks the label. Pick a pallet and see up to three partners, best first, with the reasons ticked: open in time, can store
    it, can get it, and on the food bank's list of partners who take extra food.
    Each partner gets one message, ready to copy. Claude can make it friendlier or write it in Spanish.
 3. **Answers.** Staff click yes, only some, or no. Claude can read a long reply and fill in the cases. If a partner says no,
@@ -56,7 +56,7 @@ Then points put them in order. Equal points: most households first.
 |---|---|
 | On the food bank's extra-food list | 4 |
 | Takes same-day offers | 3 (1 if "call first", 0 if not known) |
-| Our truck already goes there / they collect / neither | 2 / 1 / minus 2 |
+| Our truck already goes there / they pick up / neither | 2 / 1 / minus 2 |
 | Hands out food today | 1 |
 
 The food bank told us they are making the extra-food list now. Our version of it is invented. If the list says how many pounds a
@@ -70,7 +70,7 @@ partner can take, the tool uses that. If not, it guesses 10 lb per household. Th
 - **Is there an API or a server?** No. It is one web page. Claude is reached through the user's own Claude sign-in, so there is no
   API key.
 - **Does it read Excel?** CSV only. Excel can save a sheet as CSV.
-- **What happens to past-date food?** Staff told us it is waste and is thrown away. The tool lists it to take out, and warns if
+- **What happens to past-date food?** Staff told us it is waste and is thrown away. The tool lists it to throw out, and warns if
   some of it was promised to an order. If the label has no date, it says to look first, because our date is only an estimate.
 - **Does it work without Claude?** Yes. It uses a standard message, and staff type in the cases themselves.
 
@@ -115,7 +115,7 @@ by someone signed in to Claude.
 - All the data is invented sample data. Nothing is connected to the food bank's systems.
 - The tool does not send anything. A person copies the message and sends it.
 - Several rules are our guesses, not food bank policy: 10 lb of extra food per household, at most three partners per
-  pallet, at least five cases per offer. They are listed in [`BRIEF.md`](BRIEF.md).
+  pallet, at least five cases per offer (fewer only to finish a pallet). They are listed in [`BRIEF.md`](BRIEF.md).
 - Decisions are saved only in the browser of the person using it. Two people would not see each other's work.
 
 **Data:** the organisers' invented files in [`data/organisers`](data/organisers). The tool uses `p1_inventory_on_hand.csv`,
@@ -131,7 +131,7 @@ by someone signed in to Claude.
 |---|---|
 | Screens | React 19 and TypeScript, styled with Tailwind CSS 4 |
 | Reading the files | Papa Parse, a CSV reader |
-| Rules and counting | Plain TypeScript functions, kept apart from the screens, with 31 Vitest tests |
+| Rules and counting | Plain TypeScript functions, kept apart from the screens, with 32 Vitest tests |
 | Build | Vite, with a plugin that packs everything into one HTML file |
 | Claude | Runs when the page is opened as a Claude artifact, on the user's own account |
 | Saved work | The browser's own storage, on that computer only |
@@ -162,7 +162,7 @@ What a person still decides: whether food with no label date is still good, whic
 | **Files** | Staff open exports | Exports land in one shared folder each morning | A read-only link to the warehouse system |
 | **People** | One person, one browser | One shared list for everyone on shift | A history of who said yes, so the list learns |
 | **Messages** | Copy and paste | Drafts appear in staff email | Partners tap yes or no on a link |
-| **Waste** | Listed to take out | Pounds thrown away, counted each week | See which foods are often too late, and act sooner |
+| **Waste** | Listed to throw out | Pounds thrown away, counted each week | See which foods are often too late, and act sooner |
 
 First step: set the rules with staff, then compare the list with what they chose on a real morning.
 

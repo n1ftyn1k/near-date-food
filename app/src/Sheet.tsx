@@ -11,9 +11,9 @@ export function Sheet({ plan, offers, today, statusOf, sample }: { plan: Plan; o
   const yes = offers.filter(o => statusOf(o.partnerId) === 'accepted')
   const waiting = offers.filter(o => statusOf(o.partnerId) === 'sent').length
   const w = waste(plan)
-  const late = (title: string, list: Pallet[]) => list.length > 0 && <>
+  const late = (title: string, date: string, list: Pallet[]) => list.length > 0 && <>
     <h3 className="mt-8 text-2xl">{title}</h3>
-    <div className="overflow-x-auto"><table className="sheet"><thead><tr><th>Done</th><th>Location</th><th>Pallet and item</th><th>Weight</th><th>Date</th></tr></thead>
+    <div className="overflow-x-auto"><table className="sheet"><thead><tr><th>Done</th><th>Location</th><th>Pallet and item</th><th>Weight</th><th>{date}</th></tr></thead>
       <tbody>{list.map(p => <tr key={p.id}><td><span className="tick" /></td><td><b>{p.location}</b></td><td><b>{p.item}</b><br />{p.id}{p.promised > 0 && <><br /><b>{casesWord(p.promised)} promised to an order</b></>}</td><td>{Math.round(wholeLbs(p)).toLocaleString('en-US')} lb</td><td>{shortDate(addDays(today, p.daysLeft!))}</td></tr>)}</tbody></table></div></>
   async function print() {
     if (!insideClaude()) return window.print()
@@ -29,14 +29,14 @@ export function Sheet({ plan, offers, today, statusOf, sample }: { plan: Plan; o
       <div ref={paper} className="mt-8 max-w-4xl print:mt-0">
         <h2 className="text-3xl">Dock sheet, {longDate(today)}</h2>
         {sample && <p><b>Sample data, not real pallets.</b></p>}
-        <h3 className="mt-6 text-2xl">Pull these pallets</h3>
-        {yes.length === 0 ? <p>No partner has said yes yet.{waiting > 0 && ` ${waiting} ${waiting === 1 ? 'offer is' : 'offers are'} waiting for a reply.`}</p> : (
+        <h3 className="mt-6 text-2xl">Pull this food</h3>
+        {yes.length === 0 ? <p>No partner has said yes yet.{waiting > 0 && ` ${waiting} ${waiting === 1 ? 'partner has' : 'partners have'} not answered yet.`}</p> : (
           <div className="overflow-x-auto"><table className="sheet"><thead><tr><th>Done</th><th>Location</th><th>Pallet and item</th><th>Cases</th><th>For</th></tr></thead>
             <tbody>{yes.flatMap(o => o.lines.map(l => (
               <tr key={o.partnerId + l.palletId}><td><span className="tick" /></td><td><b>{l.pallet.location}</b></td><td><b>{l.pallet.item}</b><br />{l.palletId}, use by {shortDate(addDays(today, l.pallet.daysLeft!))}</td><td><b>{l.cases}</b></td>
-                <td><b>{partnerName(o.partnerId)}</b><br />{o.match.needsTruck ? 'Needs a truck, ask Transportation' : o.match.reasons[2]}<br />Doors {shortDate(o.match.dist.date)}, {clock(o.match.dist.doors)}</td></tr>)))}</tbody></table></div>)}
-        {late('Take out: past the date on the label', w.takeOut)}
-        {late('Look first: no label date, past our estimate', w.lookFirst)}
+                <td><b>{partnerName(o.partnerId)}</b><br />{o.match.needsTruck ? 'Needs a truck, not arranged yet' : o.match.reasons[2]}<br />Hands out food {shortDate(o.match.dist.date)}, {clock(o.match.dist.doors)}</td></tr>)))}</tbody></table></div>)}
+        {late('Throw out: past the date on the label', 'Label date', w.takeOut)}
+        {late('Look first: no label date, past the estimated date', 'Estimated date', w.lookFirst)}
       </div>
     </div>
   )

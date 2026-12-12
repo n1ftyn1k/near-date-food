@@ -132,8 +132,8 @@ export function matchPartners(pallet: Pallet, data: Data): Match[] {
       market ? 'Food goes straight out, no storage needed'
         : pallet.storage === 'Dry' ? 'Has dry storage' : pallet.storage === 'Frozen' ? 'Has a freezer' : 'Has a cooler',
       market ? 'Our truck already drops food there' : stop ? `Our truck already goes there today, ${stop.window}`
-        : partner.picksUp ? 'Collects from our dock' : 'Needs a truck, none on today\'s sheet',
-      partner.sameDay === 'yes' ? 'Takes same-day offers' : partner.sameDay === 'call first' ? 'Call first' : 'Not known if they take same-day offers',
+        : partner.picksUp ? 'Picks up at our dock' : 'Needs a delivery, no truck found for today',
+      partner.sameDay === 'yes' ? 'Takes same-day offers' : partner.sameDay === 'call first' ? 'Call them before a same-day offer' : 'Not known if they take same-day offers',
     ]
     if (partner.extra) reasons.push('On your extra-food list')
     const score = (partner.extra ? 4 : 0) + (partner.sameDay === 'yes' ? 3 : partner.sameDay === 'call first' ? 1 : 0)

@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { CLAUDE_STATE, claudeError, type Claude } from './claude'
 import { DayLabel } from './DayLabel'
-import { casesWord, checkDraft, checkReply, draftPrompt, offerText, partnerName, plainName, replyPrompt, useBy, type Offer, type Status } from './logic/offers'
+import { casesWord, checkDraft, checkReply, draftPrompt, inSentence, offerText, partnerName, plainName, replyPrompt, useBy, type Offer, type Status } from './logic/offers'
 import { addDays, type Line } from './logic/plan'
 
 export type Actions = {
@@ -53,16 +53,16 @@ export function Card({ o, today, status, sentText, claude, actions, justCopied }
   return (
     <div className="grid gap-5 px-4 pb-6 pt-2 sm:px-6">
       {status === 'suggested' && <>
-        <label className="block"><span className={byClaude ? 'text-xl font-semibold' : 'sr-only'}>{byClaude ? 'Claude wrote this. Read it before you send it.' : `Message to ${partnerName(id)}`}</span>
+        <label className="block"><span className={byClaude ? 'text-xl font-semibold' : 'sr-only'}>{byClaude ? 'AI draft by Claude. Read it before you send it.' : `Message to ${partnerName(id)}`}</span>
           <textarea ref={box} className="field grow-to-fit mt-1 block w-full text-xl" rows={Math.min(20, text.split('\n').length + 3)} value={text} onChange={e => setText(e.target.value)} /></label>
         {notes.length > 0 && <ul role="alert" className="border-l-4 border-bad pl-4 font-semibold text-bad">{notes.map(x => <li key={x}>{x}</li>)}</ul>}
-        <div><button className="btn big" onClick={send} disabled={busy}>Copy this message</button><p className="mt-1">Then paste it into your own email or text. This page sends nothing.</p></div>
+        <div><button className="btn big" onClick={send} disabled={busy}>Copy this message</button><p className="mt-1">Then paste it into your own email or text. This tool does not send it for you.</p></div>
         {claude.state !== 'outside' && <div className="border-t border-line pt-4">
-          <p className="font-semibold">Want Claude to change the wording?</p>
+          <p className="font-semibold">Want Claude, an AI helper, to change the wording?</p>
           <div className="mt-2 flex flex-wrap items-center gap-3">
             <button className="btn2" onClick={() => draft('English')} disabled={busy || !claude.sample}>Make it friendlier</button>
             <button className="btn2" onClick={() => draft('Spanish')} disabled={busy || !claude.sample}>Write it in Spanish</button>
-            {byClaude && <button className="link" onClick={() => { setText(offerText(o, today)); setByClaude(false); setNotes([]) }}>Go back to the first message</button>}
+            {byClaude && <button className="link" onClick={() => { setText(offerText(o, today)); setByClaude(false); setNotes([]) }}>Go back to the standard message</button>}
           </div>
           <p role="status" className={`mt-1 ${claude.state === 'off' ? 'font-semibold text-bad' : 'text-soft'}`}>{busy ? 'Claude is writing…' : CLAUDE_STATE[claude.state]}</p>
         </div>}
@@ -85,11 +85,11 @@ export function Card({ o, today, status, sentText, claude, actions, justCopied }
         {claude.sample && <details><summary className="link flex items-center">Long reply? Paste it and Claude will read it</summary>
           <label className="block font-semibold">Their reply<textarea className="field mt-1 block w-full font-normal" rows={3} value={reply} onChange={e => setReply(e.target.value)} /></label>
           <button className="btn2 mt-2" onClick={readReply} disabled={busy || !reply.trim()}>{busy ? 'Claude is reading…' : 'Read it with Claude'}</button></details>}
-        <details><summary className="link flex items-center">See the message again</summary><p className="whitespace-pre-wrap bg-panel p-4">{sentText}</p>
-          <button className="link" onClick={() => actions.onUndo(id)}>I did not send it</button></details>
+        <details><summary className="link flex items-center">See the message again</summary><p className="whitespace-pre-wrap bg-panel p-4">{sentText}</p></details>
+        <div><button className="link" onClick={() => actions.onUndo(id)}>I did not send this message</button></div>
       </>}
 
-      {status === 'accepted' && <div><ul>{o.lines.map(l => <li key={l.palletId}><b>{casesWord(l.cases)}</b> of {plainName(l.pallet.item)}, use by {useBy(l.pallet, today)}</li>)}</ul>
+      {status === 'accepted' && <div><ul>{o.lines.map(l => <li key={l.palletId}><b>{casesWord(l.cases)}</b> of {inSentence(l.pallet.item)}, use by {useBy(l.pallet, today)}</li>)}</ul>
         <button className="link" onClick={() => actions.onUndo(id)}>Change this answer</button></div>}
     </div>
   )
@@ -120,7 +120,7 @@ export function Replies({ offers, today, statusOf, sentText, claude, actions, on
                     <button className="flex w-full cursor-pointer items-center gap-4 px-2 py-4 text-left sm:px-4" aria-expanded={isOpen} disabled={s === 'sent'} onClick={() => setOpen(isOpen ? null : o.partnerId)}>
                       <DayLabel small date={addDays(today, o.firstDay)} />
                       <span className="grow"><b className="font-label text-xl">{partnerName(o.partnerId)}</b>, {o.match.partner.type.toLowerCase()} in {o.match.partner.town}
-                        <span className="block text-soft">{o.lines.map(l => `${casesWord(l.cases)} ${plainName(l.pallet.item)}`).join(', ')}</span></span>
+                        <span className="block text-soft">{o.lines.map(l => `${casesWord(l.cases)} of ${inSentence(l.pallet.item)}`).join(', ')}</span></span>
                       <span className="shrink-0 font-semibold text-act underline underline-offset-4">{s === 'sent' ? '' : isOpen ? 'Close' : 'Open'}</span>
                     </button>
                     {isOpen && <Card key={o.partnerId + s + o.lines.map(l => l.palletId + l.cases).join()} o={o} today={today} status={s} sentText={sentText(o.partnerId)} claude={claude} actions={actions} />}

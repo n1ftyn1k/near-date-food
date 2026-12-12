@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Row } from './logic/csv'
 import { longDate } from './logic/offers'
-import { RULES, type FileKind } from './logic/plan'
+import { requiredColumns, RULES, type FileKind } from './logic/plan'
 
 export type Files = Partial<Record<FileKind, { name: string; rows: Row[]; text: string }>>
 const LISTS: [FileKind, string, string][] = [
@@ -39,7 +39,7 @@ export function Start({ files, today, isSample, errors, problems, ready, onFiles
   return (
     <div onDragOver={e => { e.preventDefault(); setOver(true) }} onDragLeave={() => setOver(false)} onDrop={e => { e.preventDefault(); setOver(false); onFiles([...e.dataTransfer.files]) }}>
       <h1 className="max-w-4xl text-4xl sm:text-6xl">{ready ? 'Your lists are open' : some ? `${missing.length} more ${missing.length === 1 ? 'list' : 'lists'} to go` : "Start here: open this morning's lists"}</h1>
-      <p className="mt-3 max-w-3xl text-xl">{ready ? <>This is the food for <b>{longDate(today)}</b>.{isSample && ' These are sample lists. Everything in them is invented.'}</> : 'Pick the three lists below from this computer. You can pick them all at once.'}</p>
+      <p className="mt-3 max-w-3xl text-xl">{ready ? <>The tool is using <b>{longDate(today)}</b> as today.{isSample && ' These are sample lists. Everything in them is invented.'}</> : 'Pick the three lists below from this computer. You can pick them all at once.'}</p>
 
       {errors.length > 0 && <ul role="alert" className="mt-6 max-w-3xl border-l-4 border-bad pl-4 text-xl font-semibold text-bad">{errors.slice(0, 5).map(e => <li key={e}>{e}</li>)}{errors.length > 5 && <li>And {errors.length - 5} more.</li>}</ul>}
 
@@ -48,21 +48,23 @@ export function Start({ files, today, isSample, errors, problems, ready, onFiles
       </div>
 
       <ul className="mt-8 border-t-2 border-ink">{LISTS.map(l => row(l, false))}{EXTRAS.map(l => row(l, true))}</ul>
-      <p className="mt-3 text-soft">The lists stay on this computer. Nothing changes in your warehouse system.</p>
+      <p className="mt-3 text-soft">The lists stay on this computer. Only a message or reply you ask Claude to work on is sent to Claude. Nothing changes in your warehouse system.</p>
       {problems.length > 0 && <details className="mt-4"><summary className="link inline-flex items-center text-bad">{problems.length} {problems.length === 1 ? 'row needs' : 'rows need'} a look</summary><ul>{problems.map(p => <li key={p}>{p}</li>)}</ul></details>}
 
       <section className="mt-10"><h2 className="text-2xl">Help</h2>
-        <details className="border-b border-line py-2"><summary className="link flex items-center text-xl">My list is an Excel file, or will not open</summary><p className="pb-3">The lists must be saved as "CSV" files. Open yours in Excel. Click File, then Save As. Under the file name, pick "CSV (Comma delimited)", and save. Then choose the new file here.</p></details>
-        {files.pallets && <details className="border-b border-line py-2"><summary className="link flex items-center text-xl">The date is wrong</summary><label className="flex flex-wrap items-center gap-3 pb-3">Show the food for <input className="field" type="date" value={today} onChange={e => onDay(e.target.value)} /></label></details>}
+        <details className="border-b border-line py-2"><summary className="link flex items-center text-xl">My list is an Excel file, or will not open</summary><p className="pb-3">The lists must be saved as "CSV" files. Open yours in Excel. Click File, then Save As. Under the file name, pick "CSV (Comma delimited)", and save. Then choose the new file here.</p>
+          <p className="pb-3">Still not opening? A column may be missing. Show this to whoever makes your lists:</p>
+          <ul className="grid gap-2 pb-3 text-base text-soft">{[...LISTS, ...EXTRAS].map(([k, name]) => <li key={k} className="break-words"><b>{name}:</b> {requiredColumns[k].join(', ')}</li>)}</ul></details>
+        {files.pallets && <details className="border-b border-line py-2"><summary className="link flex items-center text-xl">The date is wrong</summary><label className="flex flex-wrap items-center gap-3 pb-3">Use this date as today <input className="field" type="date" value={today} onChange={e => onDay(e.target.value)} /></label></details>}
         <details className="border-b border-line py-2"><summary className="link flex items-center text-xl">How does it choose partners?</summary>
-          <p>These are our rules. Food bank staff have not confirmed them yet.</p>
+          <p>The tool follows these rules. Food bank staff have not confirmed them yet.</p>
           <ul className="mt-1 max-w-3xl list-disc pb-3 pl-5">
-            <li>It lists food with {RULES.urgentDays} days or less left that is not promised to an order.</li>
-            <li>Food past its date is never offered. Staff throw it away after checking the label.</li>
+            <li>It lists pallets with {RULES.urgentDays} days or less left that still have cases nobody has ordered.</li>
+            <li>It never offers food past its date. That food is listed separately, for someone to check and throw out.</li>
             <li>A partner must hand out food before the last day and be able to store it. Mobile markets need no storage.</li>
-            <li>For today, doors must open at 10:00 AM or later.</li>
-            <li>How much: the amount on your extra-food list, or {RULES.lbPerHousehold} lb for each expected household, {RULES.minCases} cases or more, and at most {RULES.maxPartnersPerPallet} partners for each pallet.</li>
-            <li>Best first: on your extra-food list, takes same-day offers, has a truck coming or collects from the dock, hands out food today, then most households. Partners who need a truck we do not have come last.</li>
+            <li>A partner handing out food today must start at 10:00 AM or later.</li>
+            <li>How much: the amount on your extra-food list, or {RULES.lbPerHousehold} lb for each expected household, {RULES.minCases} cases or more (fewer only to finish a pallet), and at most {RULES.maxPartnersPerPallet} partners for each pallet.</li>
+            <li>Best first: on your extra-food list, takes same-day offers, has a truck coming or picks up at the dock, hands out food today, then most households. Partners who need a delivery, with no truck found for today, come last.</li>
           </ul></details>
         {children}
       </section>

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { checkDraft, checkReply, offersByPartner, offerText, inSentence, plainName, planCsv } from './offers'
+import { checkDraft, checkReply, offersByPartner, offerText, inSentence, plainName, planCsv, place } from './offers'
 import { makePlan, type Data, type Pallet } from './plan'
 
 const today = '2026-12-11'
@@ -24,7 +24,7 @@ test('the message has the facts and says which date is only an estimate', () => 
   const t = offerText(offer, today)
   expect(t).toContain('12 cases of assorted bread, about 120 lb')
   expect(t).toContain('Friday, December 11 at 1:00 PM')
-  expect(t).toContain('Our estimate is that it keeps until: Friday, December 11')
+  expect(t).toContain('No date on the label. Our estimate: Friday, December 11')
 })
 test('an AI draft with a new number or a missing item is caught', () => {
   expect(checkDraft(offerText(offer, today), offer, today)).toEqual([])
@@ -40,7 +40,7 @@ test('the spreadsheet lists held food as held, never with a partner', () => {
   const csv = planCsv(plan, today, () => 'sent').split('\r\n')
   expect(csv).toHaveLength(4)
   expect(csv[3]).toContain('OLD')
-  expect(csv[3]).toContain('Waste, take out')
+  expect(csv[3]).toContain('Past label date, throw out')
   expect(csv[3]).not.toContain('P-020')
 })
 
@@ -50,4 +50,12 @@ test('warehouse names become plain words', () => {
   expect(plainName('TEFAP CHEESE LOAF 2#')).toBe('TEFAP cheese loaf 2 lb')
   expect(inSentence('TEFAP CHEESE LOAF 2#')).toBe('TEFAP cheese loaf 2 lb')
   expect(plainName('MILK 1/2 GAL')).toBe('Milk half gallon')
+})
+
+test('a rack location says which part of the warehouse it is in', () => {
+  expect(place('C-04-3')).toBe('cooler, rack C-04-3')
+  expect(place('D-01-2')).toBe('dry storage, rack D-01-2')
+  expect(place('F-21-3')).toBe('freezer, rack F-21-3')
+  expect(place('DOCK')).toBe('on the dock, not put away yet')
+  expect(place('Z-9')).toBe('Z-9')
 })

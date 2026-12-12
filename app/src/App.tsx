@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useClaude } from './claude'
 import { readCsv } from './logic/csv'
-import { offersByPartner, shortDate, type Offer, type Status } from './logic/offers'
-import { buildData, detectKind, makePlan, requiredColumns, type FileKind, type Line } from './logic/plan'
+import { offersByPartner, partnerName, shortDate, type Offer, type Status } from './logic/offers'
+import { buildData, detectKind, makePlan, type FileKind, type Line } from './logic/plan'
 import { Food, Home, type DayPick } from './Foods'
 import { Replies } from './Offers'
 import { SAMPLE } from './sample'
@@ -61,11 +61,11 @@ export default function App() {
     const next: Files = isSample ? {} : { ...files }
     const problems: string[] = []
     for (const f of list) {
-      if (/\.xlsx?$/i.test(f.name)) { problems.push(`${f.name} is an Excel file. Save it as CSV first. See "My list is an Excel file" below.`); continue }
+      if (/\.xlsx?$/i.test(f.name)) { problems.push(`${f.name} is an Excel file. Save it as CSV first. See "My list is an Excel file, or will not open" below.`); continue }
       const text = await f.text()
       const { rows, problems: p } = readCsv(text)
       const kind = detectKind(Object.keys(rows[0] ?? {}))
-      if (!kind) { problems.push(`${f.name} is not one of the lists, or a column is missing. A pallet list needs these columns: ${requiredColumns.pallets.join(', ')}.`); continue }
+      if (!kind) { problems.push(`${f.name} was not recognized. Check that it is one of the lists below. If it is, a column may be missing. See "My list is an Excel file, or will not open" below.`); continue }
       next[kind] = { name: f.name, rows, text }
       problems.push(...p.map(x => `${f.name}, ${x}`))
     }
@@ -112,10 +112,10 @@ export default function App() {
       <main>
         {tab === 'files' && <Start files={files} today={today} isSample={isSample} errors={errors} problems={data?.problems ?? []} ready={!!plan} onFiles={open} onSample={openSample} onDay={d => setOpened({ ...opened, today: d })} onNext={() => goTo('list')}>
           {touched && <details className="border-b border-line py-2" onToggle={() => setDay(null)}><summary className="link flex items-center text-xl">Start this day over</summary>
-            <p className="pb-3">This removes every answer saved for this day. <button className="link ml-2 text-bad" onClick={() => decide({ offers: {}, declined: [] })}>Yes, start over</button></p></details>}
+            <p className="pb-3">This clears everything recorded for this day: messages, answers and skipped partners. <button className="link ml-2 text-bad" onClick={() => decide({ offers: {}, declined: [] })}>Yes, start over</button></p></details>}
         </Start>}
         {data && plan && <>
-          {decisions.declined.length > 0 && (tab === 'list' || tab === 'replies') && <p className="mb-6">Not today: {decisions.declined.map(id => <button key={id} className="link mr-4" onClick={() => decide({ ...decisions, declined: decisions.declined.filter(x => x !== id) })}>Put back {id}</button>)}</p>}
+          {decisions.declined.length > 0 && (tab === 'list' || tab === 'replies') && <p className="mb-6">Skipped today: {decisions.declined.map(id => <button key={id} className="link mr-4" onClick={() => decide({ ...decisions, declined: decisions.declined.filter(x => x !== id) })}>Put back {partnerName(id)}</button>)}</p>}
           {tab === 'list' && (food
             ? <Food key={food.pallet.id} u={food} plan={plan} data={data} offers={offers} statusOf={statusOf} sentText={id => decisions.offers[id]?.text} claude={claude} actions={actions} onSkip={skip} onOpen={setFoodId} onBack={() => goTo('list')} />
             : <Home plan={plan} data={data} statusOf={statusOf} pick={day} onPick={setDay} onOpen={setFoodId} />)}
