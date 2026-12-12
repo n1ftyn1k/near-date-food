@@ -1,40 +1,33 @@
 # Brief
 
-Status (14:27): **near-date food** chosen; tool works end to end on sample data, Claude buttons tested live. An 85-second narrated video is made. Left: watch it, share the links, submit.
+Status (3:00 PM, 12 December): **near-date food**, team Morning List, solo. The tool, the README and the video are finished.
+Left for the user: share the claude.ai pages, send the form by 3:30 PM, and demo live at 4:00 PM if chosen as a finalist.
 
-## Where we are (saved 1:00 PM, 12 December)
-**Links (private to the user until they share them)**
-- Tool: https://claude.ai/artifact/JdwKu8S8ZkyqUGWokZx4eA (built from `app/`, file `app/dist/index.html`)
+## Where we are
+**Links** (the claude.ai pages are private until the user clicks Share)
+- Public repo: https://github.com/n1ftyn1k/near-date-food . Update it only with `private/publish.sh "message"`.
+- Tool: https://claude.ai/artifact/JdwKu8S8ZkyqUGWokZx4eA
+- Demo video, 85 seconds: https://claude.ai/artifact/CYHn3iybsP2BnNjQ62kA1S , same file as `docs/morning-list-video.mp4`
 - Explainer: https://claude.ai/artifact/EDaQ8QTrEWtB9kqFProEHN (from `docs/explainer.html`)
-- Food bank conversation: https://claude.ai/artifact/HE7eE1b52r5f52NcGUKg39 (from `docs/food-bank-conversation.html`). The user taps
-  in staff answers, copies them and pastes them into the chat. Record them under "Answers from staff".
+- Click-through video scenes, replaced by the video: https://claude.ai/artifact/3jec4M1ueGhHLFffi7RHgz (from `docs/video-scenes.html`)
+- Food bank conversation: https://claude.ai/artifact/HE7eE1b52r5f52NcGUKg39 (from `docs/food-bank-conversation.html`)
 
-**Done:** ranking, matching, one screen per food with its top partners, extra-food list, waste list, reply reading, dock sheet, spreadsheet, opening your own files. 35 tests pass.
-Checked in a browser at 1280 and 390 px.
+**What the tool does:** opens the morning's lists, ranks the pallets, names the best partner and why, writes the message, records
+yes, only some or no, offers the rest to the next partner, and makes the dock sheet and a spreadsheet. Claude rewrites a message
+in English or Spanish and reads replies.
 
-**Checked with real Claude** in the user's Chrome, about 10:50: English rewrite, Spanish rewrite, and reading a partial reply
-("about 8 of the deli meals but no berries" became 8 of 12 and 0 of 11). No API key or credits needed.
+**Checked**
+- 35 tests, the type check and the build pass.
+- In the published tool, with real Claude: friendlier rewrite, Spanish rewrite, reading a reply ("We can take a dozen" became 12),
+  yes, partial and no answers, the dock sheet, and starting the day over.
+- Layout at 390, 1000, 1280 and 1700 px. Two reviews by Fable; the headline numbers were worked out again and matched.
+- The video: length, sound level, and the frames around every click. It plays on its claude.ai page.
 
-**Also checked** from a clean copy: install, 27 tests, build, copy message, spreadsheet download, printed sheet (2 pages).
-
-**Redesigned at noon for operations staff:** day tiles, one partner and one main button at a time, a pallet drawing that turns green,
-"Next food" at the end. Checked on laptop, phone and keyboard only.
-Then step 1 "Open lists" was added, the four steps were numbered, and a separate Fable review led to one blue "next" button per screen. Counts now say "pallets", not "foods": Saturday has 8 pallets but 5 different foods.
-
-**Tested live at 12:45** in the user's Chrome: a yes, a partial reply read by Claude ("a dozen" became 12 of 20), and a no. This found a blank
-page when an earlier answer was changed after others took the cases. Fixed, with a test. Each answer now says what it did.
-The explainer is now one page: the problem, what changed, the four screens, the logic on one pallet, and both pictures.
-
-**Final review by Fable, 1:15 PM:** nothing broken, every headline number recomputed and correct. Its fixes are in. The sample now says
-everywhere that its day is Friday, December 11, and the tool warns when a pallet list is from another day.
-
-**Not checked:** no one from operations has tried it yet, and the download buttons inside the published Claude page.
-
-**Next, in order**
-1. Done: Claude works in the published tool.
-2. Done: public repo https://github.com/n1ftyn1k/near-date-food (team "Morning List", solo). Update it with `private/publish.sh`.
-3. Lunch, 12:30: show the tool to food bank staff and ask the questions below. Useful, not blocking.
-4. 14:00 freeze. 14:30 `/fact-check`, then `/demo-and-submit`. Submit by 15:15.
+**Not checked**
+- No one from operations has tried the tool.
+- **Download the sheet to print** asks for permission on claude.ai, and that step has not been allowed yet. The spreadsheet download gave no
+  error, but nobody confirmed the file arrived.
+- The video's voice has only been checked by the user listening, not by Claude.
 
 **To republish the tool:** `cd app && npm test && npm run build`, copy `app/dist/index.html` to `near-date-food.html`,
 then publish `app/dist/index.html` to the same artifact
@@ -43,6 +36,12 @@ then publish `app/dist/index.html` to the same artifact
 **How it is built:** rules in `app/src/logic/plan.ts`, messages and AI checks in `app/src/logic/offers.ts`, screens in
 `app/src/`. Code does all the arithmetic. Claude runs on the viewer's own account, so there is no API key. Opened as a
 plain file it still works, with the standard message in place of Claude.
+
+**After today, in order**
+1. Let one operations person try it, and write down where they stop.
+2. Get answers to the open questions below, then correct the guessed rules.
+3. See a real pallet export and the real extra-food list, and match the columns.
+4. Compare the tool's list with what staff chose on a real morning.
 
 ## Organisers' repo (read 12 December 2026, about 9 AM) - this replaces the older wording below
 Source: https://github.com/Houston-Claude-Community/impact-labs-december-2026 (main, commit 9b3dc1e).
@@ -99,7 +98,7 @@ explained in its `README.md`. All of it is invented. The answer keys (problem 4 
 ## Our problem in one sentence
 **Problem 1, Near-date food.** Every morning some food has days left, and where it goes depends on which staff member
 is in and who they know. We give staff one list of what must move, who could take it and why, with the offers drafted.
-Status: staff said the flow looks good (about 11:40).
+Staff said the flow looks good (about 11:40).
 
 ## The one user
 **Operations staff**, named by food bank staff on the day. Not tech savvy, so screens must be very simple. Exact owner not known.
