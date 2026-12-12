@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Food bank conversation</title>
+<meta name="claude:search" content="A short picture-led page to show food bank staff in a five-minute talk: the near-date food problem, how it moves today, the idea for a morning list, one worked example, and five questions with tap answers and a notes box. Answers are gathered into one block of text to copy. Bold day-of-the-week colours on white.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14181d);--ink:light-dark(#1b2430,#eef2f4);--soft:light-dark(#52606d,#b3bec8);--panel:light-dark(#eef2f4,#222a33);--line:light-dark(#8794a0,#6b7885);--act:light-dark(#17406d,#9cc7f2);--bad:light-dark(#a61b1b,#ff9d94)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,legend{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-weight:700;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5.4vw,52px);max-width:22ch}h2{font-size:clamp(27px,4vw,36px);margin-bottom:18px}h3{font-size:22px;margin-bottom:12px}
+p{margin:0 0 12px;max-width:64ch}.in{max-width:1080px;margin:auto;padding:clamp(28px,4.5vw,52px) max(4vw,16px)}.alt{background:var(--panel)}.small{font-size:16px;color:var(--soft)}
+.tag{display:inline-block;background:#ffe14d;color:#1b2430;font-weight:600;font-size:16px;padding:3px 12px;margin-bottom:16px}
+.week{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.day{padding:16px clamp(10px,2vw,22px)}.day b{display:block;font:700 clamp(26px,5vw,44px)/1 "Barlow Semi Condensed",sans-serif}.day span{font-weight:600}
+.stack{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;align-content:flex-start}.stack i{width:clamp(18px,3.4vw,36px);height:clamp(15px,2.4vw,25px);border:3px solid currentColor;border-bottom-width:6px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:36px 56px}
+.flow{list-style:none;margin:0;padding:0}.flow li{border:2px solid var(--ink);background:var(--bg);padding:12px 16px;font-weight:600;position:relative;margin-bottom:26px}.flow li span{display:block;font-weight:400;font-size:16px}
+.flow li:not(:last-child)::after{content:"";position:absolute;left:50%;bottom:-21px;border:10px solid transparent;border-top:14px solid var(--ink);border-bottom:0;transform:translateX(-50%)}.flow .bad{border-color:var(--bad);color:var(--bad)}.flow .you{background:#ffe14d;color:#1b2430}
+.ex{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:20px;align-items:start}.lab{background:#2e7d32;color:#fff;padding:14px}.lab b{display:block;font:700 44px/1.1 "Barlow Semi Condensed",sans-serif}
+fieldset{border:0;border-top:6px solid #ffe14d;margin:0 0 34px;padding:14px 0 0}legend{float:left;width:100%;font-size:25px;padding:0;margin-bottom:8px}legend+*{clear:both}
+.opts{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}.opts button,.go{font:600 18px Barlow,sans-serif;min-height:50px;padding:8px 18px;border:2px solid var(--act);background:var(--bg);color:var(--act);border-radius:6px;cursor:pointer}
+.opts button[aria-pressed=true],.go{background:var(--act);color:var(--bg)}label{display:block;font-weight:600}textarea,input{display:block;width:100%;margin-top:6px;font:17px/1.5 Barlow,sans-serif;padding:10px 12px;border:2px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:16px 0}:focus-visible{outline:3px solid #d97a00;outline-offset:2px}.link{background:none;border:0;color:var(--act);font:600 17px Barlow,sans-serif;text-decoration:underline;min-height:44px;cursor:pointer}
+</style></head><body>
+<header class="in"><p class="tag">Numbers come from invented sample data</p><h1>Some food has only days left. Who can use it in time?</h1>
+<p style="margin-top:16px;font-size:20px">This is the problem I am working on today. Tell me where I have it wrong.</p></header>
+<div class="week" id="week" role="img" aria-label="Sample pallets by last day: Friday 2, Saturday 8, Sunday 14, Monday 10"></div>
+<p class="in" style="padding-block:14px;max-width:1080px">One sample Friday morning: 34 pallets with three days or less left, and cases nobody has ordered.</p>
+
+<section class="alt"><div class="in two"><div><h2>How I think it works today</h2><ol class="flow">
+<li>Food arrives with days left<span>bread, fruit, deli food</span></li><li>Normal ordering is too slow for it<span>partners order up to two weeks ahead</span></li><li>Someone remembers who could take it<span>it depends on who is in that day</span></li><li class="bad">If nobody is found in time, it is wasted</li></ol></div>
+<div><h2>What I am building</h2><ol class="flow">
+<li>Open the morning files<span>the exports you already have</span></li><li>See what must move, soonest first</li><li>See who could take it, and why<span>open in time, can store it, can get it</span></li><li class="you">You approve each message<span>nothing is sent without you</span></li><li>The dock gets a paper sheet</li></ol></div></div></section>
+
+<section class="in"><h2>One example from the sample</h2><div class="ex"><div class="lab">Last day<b>Fri</b>Dec 11</div><div><h3>12 cases of deli meals could go to Partner 053</h3>
+<p>They open at 10:00 AM today, have a cooler, collect from your dock and take same-day offers. The tool writes the message. You check it and send it.</p><p><b>Not the tool's job:</b> deciding if food is safe, sending anything, or changing Primarius.</p></div></div></section>
+
+<section class="in" style="padding-top:0"><h2>My questions for you</h2><p class="small">Short on time? The first three matter most. Answers are kept on this device only.</p><div id="qs"></div>
+<label for="who">Who answered (name or role)</label><input id="who" autocomplete="off" placeholder="For example: warehouse manager">
+<div class="row"><button class="go" id="copy">Copy all answers</button><button class="link" id="clear">Clear answers</button><span id="msg" role="status"></span></div>
+<label for="out">Everything in one place</label><textarea id="out" rows="9" readonly></textarea></section>
+<script>{
+const $=id=>document.getElementById(id);
+$('week').innerHTML=[['Fri',2,'#2e7d32','#fff'],['Sat',8,'#f08a00','#1b2430'],['Sun',14,'#1a1a1a','#fff'],['Mon',10,'#1d5fa8','#fff']].map(([d,n,b,c])=>`<div class="day" style="background:${b};color:${c}"><b>${d}</b><span>${n} pallets</span><div class="stack">${'<i></i>'.repeat(n)}</div></div>`).join('');
+const Q=[['Would you use this on Monday?','If not, what is missing?',['Yes','Yes, with changes','No']],
+['How much extra food can a partner take at short notice?','I guessed 10 lb for each household they expect.',['Less than 10 lb','About 10 lb','More than 10 lb','Differs by partner']],
+['Who would run this each morning?','I assumed the Retail Sourcing Coordinator.',['Retail Sourcing Coordinator','Operations and Inventory','Someone else']],
+['When food is short on days, who do you call first, and why them?','Tap all that fit.',['They are open soon','They have a cooler','A truck is going there','They always say yes','Something else'],1],
+['What happens to food past its date?','The tool holds it back for a staff check.',['Thrown away','Checked, then used','Depends on the food']]];
+const K='fb-talk-1',blank=()=>({who:'',a:Q.map(()=>({p:[],n:''}))});let S=blank();
+try{const s=JSON.parse(localStorage.getItem(K));if(s&&s.a.length===Q.length)S=s}catch{}
+$('qs').innerHTML=Q.map(([q,h,o],i)=>`<fieldset><legend>${q}</legend><p>${h}</p><div class="opts">${o.map((x,j)=>`<button type="button" id="q${i}o${j}" data-q="${i}" data-o="${j}">${x}</button>`).join('')}</div><label for="n${i}">Their words<textarea id="n${i}" data-n="${i}" rows="2"></textarea></label></fieldset>`).join('');
+const show=()=>{for(const b of document.querySelectorAll('[data-o]'))b.setAttribute('aria-pressed',S.a[b.dataset.q].p.includes(+b.dataset.o));
+$('out').value=`Food bank answers\nFrom: ${S.who||'not noted'}\n\n`+Q.map(([q,,o],i)=>`${i+1}. ${q}\n${[S.a[i].p.map(j=>o[j]).join(', '),S.a[i].n.trim()].filter(Boolean).join('. ')||'Not asked'}`).join('\n\n');
+try{localStorage.setItem(K,JSON.stringify(S))}catch{}};
+const fill=()=>{$('who').value=S.who;S.a.forEach((a,i)=>$('n'+i).value=a.n);show()};
+$('qs').onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;const a=S.a[b.dataset.q],o=+b.dataset.o;a.p=a.p.includes(o)?a.p.filter(x=>x!==o):Q[b.dataset.q][3]?[...a.p,o].sort():[o];show()};
+$('qs').oninput=e=>{if(e.target.dataset.n){S.a[e.target.dataset.n].n=e.target.value;show()}};$('who').oninput=e=>{S.who=e.target.value;show()};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('out').value);$('msg').textContent='Copied. Paste it to Claude.'}catch{$('out').focus();$('out').select();$('msg').textContent='Press and hold the box below to copy.'}};
+let last;$('clear').onclick=()=>{if(last){S=last;last=null;$('clear').textContent='Clear answers'}else{last=S;S=blank();$('clear').textContent='Undo clear'}fill()};
+fill();
+}</script></body></html>

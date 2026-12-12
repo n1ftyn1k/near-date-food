@@ -1,6 +1,6 @@
 # Near-date food: the morning list
 
-- **Team:** Morning List
+- **Team:** Still Good
 - **Problem:** Near-date food
 - **Built at:** Houston Claude Code Impact Lab, December 12, 2026
 
@@ -8,6 +8,8 @@
 
 For the food bank staff member who places short-life food each morning: one list of what must move in the next three
 days, which partners could take it and why, and a message to each partner ready to approve.
+
+![The tool's first screen: 22,281 lb of food needs a home by Monday](docs/screenshot.png)
 
 ## Who it's for
 
@@ -27,6 +29,19 @@ that they would own the tool.
 4. **The warehouse sheet.** A page to print for the dock, and a spreadsheet of the whole plan.
 
 On the sample morning, 34 pallets (22,281 lb) must move by Monday. The tool finds 40 partners who could take 22,051 lb.
+
+### One morning, step by step
+
+![Staff download files, the tool lists food and finds partners, Claude writes the offer, staff approve and send, the partner answers, and the dock gets a paper sheet](docs/workflow.svg)
+
+## What it means for you
+
+- **If you lead the food bank:** the same list comes out whoever is in that morning, and none of your systems change.
+- **If you place the food:** you see what must go today, who could take it and why, with the message already written.
+- **If you look after the systems:** it is a single HTML file that reads CSV exports. It has no server, database or keys of its
+  own, and it never writes to Primarius.
+
+It is a working first version, not a finished product. It has only run on invented data, and staff have not checked the rules.
 
 ## How to try it
 
@@ -60,6 +75,8 @@ by someone signed in to Claude.
 `shared_partners.csv`, `shared_distribution_calendar.csv` and `p3_delivery_sheets.csv`.
 
 ## How it works
+
+![Exports go into one web page in the browser, which applies the rules, asks Claude for wording, checks the answer, and produces a message, a paper sheet and a spreadsheet](docs/architecture.svg)
 
 Plain code does the counting, ranking and matching, so the same files always give the same list. Claude does the two jobs
 that need language: rewriting an offer, and reading a free-text reply such as "about 8 of the deli meals but no berries".

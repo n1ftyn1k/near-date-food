@@ -19,7 +19,7 @@ Checked in a browser at 1280 and 390 px.
 
 **Next, in order**
 1. Done: Claude works in the published tool.
-2. Done: public repo https://github.com/n1ftyn1k/near-date-food (team "Morning List", solo). Update it with `private/publish.sh`.
+2. Done: public repo https://github.com/n1ftyn1k/near-date-food (team "Still Good", solo). Update it with `private/publish.sh`.
 3. Lunch, 12:30: show the tool to food bank staff and ask the questions below. Useful, not blocking.
 4. 14:00 freeze. 14:30 `/fact-check`, then `/demo-and-submit`. Submit by 15:15.
 
