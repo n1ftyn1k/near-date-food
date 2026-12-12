@@ -1,8 +1,8 @@
 # Near-date food: the morning list
 
-**Team:** Morning List
-**Problem:** Near-date food
-**Built at:** Houston Claude Code Impact Lab, December 12, 2026
+- **Team:** Morning List
+- **Problem:** Near-date food
+- **Built at:** Houston Claude Code Impact Lab, December 12, 2026
 
 ## In one line
 
