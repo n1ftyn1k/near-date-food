@@ -38,6 +38,8 @@ export function plainName(item: string): string {
 }
 /** The same, for use inside a sentence. */
 export const inSentence = (item: string) => plainName(item).replace(/^[A-Z](?![A-Z])/, c => c.toLowerCase())
+/** "Friday, December 11" becomes "Fri, Dec 11". */
+export const shortDate = (iso: string) => longDate(iso).replace(/^(\w{3})\w*, (\w{3})\w*/, '$1, $2')
 export const casesWord = (n: number) => `${n} ${n === 1 ? 'case' : 'cases'}`
 
 export function howItGetsThere(m: Match): string {

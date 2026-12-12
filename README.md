@@ -81,15 +81,19 @@ It is a working first version, not a finished product. It has only run on invent
 ## How to try it
 
 1. Download [`near-date-food.html`](near-date-food.html) (use the "Download raw file" button).
-2. Double-click it. It opens in your browser with the sample data. There is nothing to install.
-3. Click a food. The tool names the best partner and says why. Click **Show me the message**, then **Copy this message**.
-4. Click what the partner said: **Yes, all of it**, **Only some** or **No**.
-   The drawing of the pallet turns green as cases are placed, and the tool moves you to the next partner.
-5. Open **Dock sheet** to see what the dock would get.
+2. Double-click it. It opens in your browser. There is nothing to install.
+3. **Open lists.** Click **Try it with sample lists**, then follow the blue button on each screen.
+4. **Move food.** Pick a food. The tool names the best partner and says why. Click **Show me the message**, then
+   **Copy this message**.
+5. **Answers.** Click what the partner said: **Yes, all of it**, **Only some** or **No**. The drawing of the pallet turns green as
+   cases are placed.
+6. **Print sheet.** See what the dock would get.
 
-To use other files, click **Open today's files, or see the rules** and choose CSV files with the same columns as the samples.
+To use your own lists, click **Open my lists** on the first screen. They must be CSV files with the same columns as the samples.
 
-The downloaded file uses a standard message. The Claude buttons work only when the same page is opened as a Claude artifact
+![Step 1: the three lists to open, with a tick for each one](docs/screenshot-start.png)
+
+The downloaded file uses a standard message. The Claude buttons appear only when the same page is opened as a Claude artifact
 by someone signed in to Claude.
 
 ## What's real and what's faked

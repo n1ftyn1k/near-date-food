@@ -42,9 +42,9 @@ export function Home({ plan, data, statusOf, pick, onPick, onOpen }: { plan: Pla
   return (
     <div>
       <h1 className="max-w-4xl text-4xl sm:text-6xl">{firstOpen === undefined ? (plan.urgent.length ? 'Every food has a home' : `Nothing has ${RULES.urgentDays} days or less left`) : `${foods(todo(firstOpen))} must go out ${by(firstOpen)}`}</h1>
-      <p className="mt-3 max-w-3xl text-xl">{firstOpen === undefined ? 'Print the dock sheet, and check again tomorrow morning.' : 'Click a food. You will see who can take it, and the message is already written.'}</p>
+      <p className="mt-3 max-w-3xl text-xl">{firstOpen === undefined ? 'Print the dock sheet, and check again tomorrow morning.' : 'Pick a day, then pick a food. We show you who can take it.'}</p>
       <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-5">
-        {days.map(d => tile(d, COLOURS[dayName(addDays(data.today, d))], d === 0 ? 'Today' : dayName(addDays(data.today, d)).slice(0, 3), foods(on(d).length), todo(d) ? `${on(d).length - todo(d)} done` : '✓ All done'))}
+        {days.map(d => tile(d, COLOURS[dayName(addDays(data.today, d))], d === 0 ? 'Today' : dayName(addDays(data.today, d)).slice(0, 3), foods(on(d).length), todo(d) === 0 ? '✓ All done' : on(d).length > todo(d) ? `${on(d).length - todo(d)} done` : ''))}
         {plan.checkFirst.length > 0 && tile('late', 'border-4 border-bad bg-white text-bad', 'Too late', `${plan.checkFirst.length} pallets`, 'Check, then throw out')}
       </div>
       {chosen === 'late' ? <Waste plan={plan} data={data} /> : on(chosen).length > 0 && (
@@ -54,11 +54,12 @@ export function Home({ plan, data, statusOf, pick, onPick, onOpen }: { plan: Pla
           <ul className="mt-4 border-t-2 border-ink">
             {on(chosen).map(u => {
               const p = progress(u, statusOf)
+              const first = u === on(chosen).find(x => progress(x, statusOf).text === 'See partners')
               return (
                 <li key={u.pallet.id} className="border-b border-line">
                   <button className="group flex w-full cursor-pointer flex-wrap items-center gap-x-6 gap-y-3 px-2 py-5 text-left hover:bg-panel sm:flex-nowrap sm:px-4" onClick={() => onOpen(u.pallet.id)}>
                     <span className="grow basis-60"><b className="font-label text-2xl leading-tight sm:text-3xl">{plainName(u.pallet.item)}</b><span className="block text-xl">{casesWord(u.pallet.freeCases)}, {n(palletLbs(u.pallet))} lb</span></span>
-                    {p.text === 'See partners' ? <span className="btn2 grid place-items-center group-hover:bg-act group-hover:text-white">See who can take it</span>
+                    {p.text === 'See partners' ? <span className={`${first ? 'btn' : 'btn2'} grid place-items-center group-hover:bg-act group-hover:text-white`}>See who can take it</span>
                       : <span className={`text-xl font-semibold ${p.done ? 'text-[#2e7d32]' : u.lines.length ? '' : 'text-bad'}`}>{p.done && '✓ '}{p.text}<span className="ml-4 font-normal text-act underline underline-offset-4">Open</span></span>}
                   </button>
                 </li>
@@ -73,7 +74,7 @@ export function Home({ plan, data, statusOf, pick, onPick, onOpen }: { plan: Pla
 
 type Kind = 'yes' | 'sent' | 'now' | 'later' | 'none'
 const CASE: Record<Kind, [fill: string, words: string]> = {
-  yes: ['#2e7d32', 'said yes'], sent: ['#f5d000', 'waiting for an answer'], now: ['#17406d', 'ask now'], later: ['#a9c0d8', 'ask next'], none: ['#ffffff', 'no partner yet'],
+  yes: ['#2e7d32', 'said yes'], sent: ['#f5d000', 'waiting for an answer'], now: ['#17406d', 'for this partner'], later: ['#a9c0d8', 'for the next partners'], none: ['#ffffff', 'with no partner yet'],
 }
 
 /** The pallet itself, one box for each case. It turns green as partners say yes. */
@@ -90,16 +91,16 @@ function PalletArt({ u, statusOf, focus }: { u: Placement; statusOf: StatusOf; f
         {boxes.map((k, i) => { const x = (i % cols) * 30, y = h - 24 * (Math.floor(i / cols) + 1); return <g key={i}><rect className="case" x={x + 1} y={y + 1} width="28" height="22" rx="1.5" fill={CASE[k][0]} stroke="#1b2430" strokeWidth="1.5" strokeDasharray={k === 'none' ? '3 2' : undefined} /><path d={`M${x + 15} ${y + 2}v6`} stroke="#1b2430" strokeOpacity=".45" strokeWidth="4" /></g> })}
         <path d={`M0 ${h + 1}h${w}v5H0zM0 ${h + 15}h${w}v4H0zM0 ${h + 6}h22v9H0zM${w / 2 - 11} ${h + 6}h22v9h-22zM${w - 22} ${h + 6}h22v9h-22z`} fill="#b07d48" />
       </svg>
-      <ul className="mt-2">{kinds.map(k => <li key={k} className="flex items-center gap-2"><span aria-hidden="true" className="h-4 w-5 shrink-0 border-2 border-ink" style={{ background: CASE[k][0] }} /><span><b>{count[k]}</b> {CASE[k][1]}</span></li>)}</ul>
+      <ul className="mt-2">{kinds.map(k => <li key={k} className="flex items-center gap-2"><span aria-hidden="true" className="h-4 w-5 shrink-0 border-2 border-ink" style={{ background: CASE[k][0] }} /><span><b>{casesWord(count[k])}</b> {CASE[k][1]}</span></li>)}</ul>
     </div>
   )
 }
 
 const STEPS = ['Check the partner', 'Copy the message', 'Record the answer']
+/** Where we are with this partner. No numbers, because the numbers at the top are the steps of the morning. */
 function Steps({ at }: { at: number }) {
-  return <ol className="flex flex-wrap gap-x-6 gap-y-1 bg-panel px-4 py-3 sm:px-8">{STEPS.map((s, i) => (
-    <li key={s} aria-current={i === at ? 'step' : undefined} className={`flex items-center gap-2 font-label text-lg ${i === at ? 'font-bold' : 'text-soft max-sm:sr-only'}`}>
-      <span aria-hidden="true" className={`grid h-8 w-8 place-items-center rounded-full font-bold ${i < at ? 'bg-[#2e7d32] text-white' : i === at ? 'bg-ink text-white' : 'border-2 border-soft'}`}>{i < at ? '✓' : i + 1}</span>{s}{i === at && <span className="font-normal sm:hidden">(step {i + 1} of 3)</span>}</li>))}</ol>
+  return <ol className="grid grid-cols-3 gap-1.5 px-4 pt-5 sm:gap-3 sm:px-8">{STEPS.map((s, i) => (
+    <li key={s} aria-current={i === at ? 'step' : undefined} className={`border-t-8 pt-1 font-label leading-tight sm:text-lg ${i < at ? 'border-[#2e7d32] text-soft' : i === at ? 'border-act font-bold' : 'border-line text-soft'}`}>{i < at && '✓ '}{s}</li>))}</ol>
 }
 
 function Why({ m, today }: { m: Match; today: string }) {
@@ -129,6 +130,7 @@ export function Food({ u, plan, data, offers, statusOf, sentText, claude, action
   const status = id ? statusOf(id) : undefined
   const match = u.matches.find(m => m.partner.id === id)
   const offer = offers.find(o => o.partnerId === id)
+  const justCopied = status === 'sent' && copied === id
   const also = offer?.lines.filter(x => x.palletId !== p.id) ?? []
   const rest = u.lines.filter(l => l.partnerId !== id)
   const nextPartner = rest.find(l => statusOf(l.partnerId) === 'suggested')
@@ -166,7 +168,7 @@ export function Food({ u, plan, data, offers, statusOf, sentText, claude, action
         <section key={line.partnerId} className="mt-6 overflow-hidden rounded-md border-4 border-act">
           <Steps at={status === 'suggested' ? (writing ? 1 : 0) : 2} />
           <div className="px-4 pt-6 sm:px-8">
-            <h2 ref={card} tabIndex={-1} className="text-3xl outline-none sm:text-4xl">{status === 'accepted' ? `${partnerName(line.partnerId)} said yes` : status === 'sent' ? (copied === line.partnerId ? 'Copied. Now paste it into your email and send it.' : `You asked ${partnerName(line.partnerId)} to take ${casesWord(line.cases)}`) : writing ? `Read the message to ${partnerName(line.partnerId)}` : `Ask ${partnerName(line.partnerId)} to take ${casesWord(line.cases)}`}</h2>
+            <h2 ref={card} tabIndex={-1} className="text-3xl outline-none sm:text-4xl">{status === 'accepted' ? `${partnerName(line.partnerId)} said yes` : status === 'sent' ? (justCopied ? `Copied. Paste it into your email to ${partnerName(line.partnerId)} and send it.` : `You asked ${partnerName(line.partnerId)} to take ${casesWord(line.cases)}`) : writing ? `Read the message to ${partnerName(line.partnerId)}` : `Ask ${partnerName(line.partnerId)} to take ${casesWord(line.cases)}`}</h2>
             {status === 'suggested' && !writing && <>
               <p className="mt-1 text-xl">{match.partner.type} in {match.partner.town}. Why them:</p>
               <Why m={match} today={data.today} />
@@ -175,9 +177,8 @@ export function Food({ u, plan, data, offers, statusOf, sentText, claude, action
                 <button className="btn big" onClick={() => { setWriting(true); setSaved(''); requestAnimationFrame(() => card.current?.focus()) }}>Show me the message</button>
                 <button className="link text-xl" onClick={() => { onSkip(line.partnerId); goTo(null) }}>Skip this partner today</button></div></>}
           </div>
-          {(status !== 'suggested' || writing) && <div className="pt-2 sm:px-2"><Card key={line.partnerId + status} o={offer} today={data.today} status={status} sentText={sentText(line.partnerId)} claude={claude} actions={wrapped} /></div>}
-          {status === 'sent' && <div className="border-t-2 border-line px-4 py-6 sm:px-8"><p className="mb-3 text-xl font-semibold">No answer yet? Carry on. You can fill it in later under "Answers".</p>
-            {nextPartner ? <button className="btn big" onClick={() => { setCopied(null); goTo(nextPartner.partnerId) }}>Next: ask {partnerName(nextPartner.partnerId)}</button> : <NextFood />}</div>}
+          {justCopied && <div className="mb-6 mt-5 border-b-2 border-line px-4 pb-8 sm:px-8">{nextPartner ? <button className="btn big" onClick={() => { setCopied(null); goTo(nextPartner.partnerId) }}>Next: ask {partnerName(nextPartner.partnerId)}</button> : <NextFood />}</div>}
+          {(status !== 'suggested' || writing) && <div className="pt-2 sm:px-2"><Card key={line.partnerId + status} o={offer} today={data.today} status={status} sentText={sentText(line.partnerId)} claude={claude} actions={wrapped} justCopied={justCopied} /></div>}
         </section>
       ) : (
         <section className="mt-6 rounded-md border-4 border-ink px-4 py-6 sm:px-8">

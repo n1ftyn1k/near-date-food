@@ -10,8 +10,8 @@ export type Actions = {
   onUndo: (partnerId: string) => void
 }
 
-export function Card({ o, today, status, sentText, claude, actions }: {
-  o: Offer; today: string; status: Status; sentText?: string; claude: Claude; actions: Actions
+export function Card({ o, today, status, sentText, claude, actions, justCopied }: {
+  justCopied?: boolean; o: Offer; today: string; status: Status; sentText?: string; claude: Claude; actions: Actions
 }) {
   const [text, setText] = useState(() => sentText ?? offerText(o, today))
   const [some, setSome] = useState(false)
@@ -54,10 +54,10 @@ export function Card({ o, today, status, sentText, claude, actions }: {
     <div className="grid gap-5 px-4 pb-6 pt-2 sm:px-6">
       {status === 'suggested' && <>
         <label className="block"><span className={byClaude ? 'text-xl font-semibold' : 'sr-only'}>{byClaude ? 'Claude wrote this. Read it before you send it.' : `Message to ${partnerName(id)}`}</span>
-          <textarea ref={box} className="field mt-1 block w-full text-xl" rows={Math.min(20, text.split('\n').length + 3)} value={text} onChange={e => setText(e.target.value)} /></label>
+          <textarea ref={box} className="field grow-to-fit mt-1 block w-full text-xl" rows={Math.min(20, text.split('\n').length + 3)} value={text} onChange={e => setText(e.target.value)} /></label>
         {notes.length > 0 && <ul role="alert" className="border-l-4 border-bad pl-4 font-semibold text-bad">{notes.map(x => <li key={x}>{x}</li>)}</ul>}
         <div><button className="btn big" onClick={send} disabled={busy}>Copy this message</button><p className="mt-1">Then paste it into your own email or text. This page sends nothing.</p></div>
-        <div className="border-t border-line pt-4">
+        {claude.state !== 'outside' && <div className="border-t border-line pt-4">
           <p className="font-semibold">Want Claude to change the wording?</p>
           <div className="mt-2 flex flex-wrap items-center gap-3">
             <button className="btn2" onClick={() => draft('English')} disabled={busy || !claude.sample}>Make it friendlier</button>
@@ -65,11 +65,11 @@ export function Card({ o, today, status, sentText, claude, actions }: {
             {byClaude && <button className="link" onClick={() => { setText(offerText(o, today)); setByClaude(false); setNotes([]) }}>Go back to the first message</button>}
           </div>
           <p role="status" className={`mt-1 ${claude.state === 'off' ? 'font-semibold text-bad' : 'text-soft'}`}>{busy ? 'Claude is writing…' : CLAUDE_STATE[claude.state]}</p>
-        </div>
+        </div>}
       </>}
 
       {status === 'sent' && <>
-        <p className="text-2xl font-semibold">What did {partnerName(id)} say?</p>
+        <p className="text-2xl font-semibold">{justCopied ? `When ${partnerName(id)} answers, record it here` : `What did ${partnerName(id)} say?`}</p>
         <div className="flex flex-wrap gap-3">
           <button className="btn2 big" onClick={() => actions.onAnswer(id, o.lines.map(({ palletId, partnerId, cases: c, lbs }) => ({ palletId, partnerId, cases: c, lbs })))}>Yes, all of it</button>
           <button className="btn2 big" aria-expanded={some} onClick={() => setSome(!some)}>Only some</button>
@@ -98,13 +98,15 @@ export function Card({ o, today, status, sentText, claude, actions }: {
 const HEAD: [Status, string][] = [['sent', 'Waiting for an answer'], ['accepted', 'Said yes']]
 
 /** Every partner we have written to, so answers can be filled in as they arrive. */
-export function Replies({ offers, today, statusOf, sentText, claude, actions }: {
+export function Replies({ offers, today, statusOf, sentText, claude, actions, onMove, onPrint }: {
+  onMove: () => void; onPrint: () => void
   offers: Offer[]; today: string; statusOf: (id: string) => Status; sentText: (id: string) => string | undefined; claude: Claude; actions: Actions
 }) {
   const [open, setOpen] = useState<string | null>(null)
-  if (!offers.some(o => statusOf(o.partnerId) !== 'suggested')) return <p className="text-xl">No messages yet. Go to "Food to move", pick a food, and write to its first partner.</p>
+  if (!offers.some(o => statusOf(o.partnerId) !== 'suggested')) return <div><h1 className="text-4xl sm:text-5xl">No messages yet</h1><p className="mb-6 mt-3 text-xl">First ask a partner to take some food. Their answers are recorded here.</p><button className="btn big" onClick={onMove}>Go to Move food</button></div>
   return (
     <div className="grid gap-10">
+      <h1 className="text-4xl sm:text-5xl">{offers.some(o => statusOf(o.partnerId) === 'sent') ? 'Who has answered?' : 'Every partner has answered'}</h1>
       {HEAD.map(([s, title]) => {
         const group = offers.filter(o => statusOf(o.partnerId) === s)
         if (!group.length) return null
@@ -128,6 +130,7 @@ export function Replies({ offers, today, statusOf, sentText, claude, actions }: 
             </ul></section>
         )
       })}
+      <div><p className="mb-3 text-xl">The dock sheet lists the food partners said yes to.</p><button className="btn big" onClick={onPrint}>Next: print the dock sheet</button></div>
     </div>
   )
 }
