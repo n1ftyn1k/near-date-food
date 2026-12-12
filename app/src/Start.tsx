@@ -5,7 +5,7 @@ import { requiredColumns, RULES, type FileKind } from './logic/plan'
 
 export type Files = Partial<Record<FileKind, { name: string; rows: Row[]; text: string }>>
 const LISTS: [FileKind, string, string][] = [
-  ['pallets', 'Pallet list', 'What is in the warehouse, and when it expires'],
+  ['pallets', 'Pallet list', 'What is in the warehouse, and how close it is to its date'],
   ['partners', 'Partner list', 'Who your partners are, and what they can store'],
   ['calendar', 'Distribution calendar', 'When each partner hands out food'],
 ]
@@ -41,18 +41,18 @@ export function Start({ files, today, isSample, errors, problems, ready, onFiles
   }
   return (
     <div onDragOver={e => { e.preventDefault(); setOver(true) }} onDragLeave={() => setOver(false)} onDrop={e => { e.preventDefault(); setOver(false); onFiles([...e.dataTransfer.files]) }}>
-      <h1 className="max-w-4xl text-4xl sm:text-6xl">{ready ? 'Your lists are open' : some ? `${missing.length} more ${missing.length === 1 ? 'list' : 'lists'} to go` : "Start here: open this morning's lists"}</h1>
-      <p className="mt-3 max-w-3xl text-xl">{ready ? isSample ? <>These are sample lists from the morning of <b>{longDate(today)}</b>, so the tool treats that day as today. Everything in them is invented.</> : <>The tool is using <b>{longDate(today)}</b> as today.</> : 'Pick the three lists below from this computer. You can pick them all at once.'}</p>
+      <h1 className="text-4xl sm:text-5xl">{ready ? 'Your lists are open' : some ? `${missing.length} more ${missing.length === 1 ? 'list' : 'lists'} to go` : "Start here: open this morning's lists"}</h1>
+      <p className="mt-3 text-xl">{ready ? isSample ? <>These are invented sample lists from <b>{longDate(today)}</b>, so the tool treats that day as today.</> : <>The tool is using <b>{longDate(today)}</b> as today.</> : 'Pick the three lists below from this computer. You can pick them all at once.'}</p>
 
-      {ready && !isSample && today !== realDay() && <p role="alert" className="mt-6 max-w-3xl border-l-4 border-bad pl-4 text-xl font-semibold text-bad">Check this list. It looks like it is from {longDate(today)}, but today is {longDate(realDay())}. Open this morning's list, so no food is offered too late. If this is this morning's list, open "The date is wrong" below and set the day.</p>}
-      {errors.length > 0 && <ul role="alert" className="mt-6 max-w-3xl border-l-4 border-bad pl-4 text-xl font-semibold text-bad">{errors.slice(0, 5).map(e => <li key={e}>{e}</li>)}{errors.length > 5 && <li>And {errors.length - 5} more.</li>}</ul>}
+      {ready && !isSample && today !== realDay() && <p role="alert" className="mt-6 border-l-4 border-bad pl-4 text-xl font-semibold text-bad">Check this list. It looks like it is from {longDate(today)}, but today is {longDate(realDay())}. Open this morning's list, so no food is offered too late. If this is this morning's list, open "The date is wrong" below and set the day.</p>}
+      {errors.length > 0 && <ul role="alert" className="mt-6 border-l-4 border-bad pl-4 text-xl font-semibold text-bad">{errors.slice(0, 5).map(e => <li key={e}>{e}</li>)}{errors.length > 5 && <li>And {errors.length - 5} more.</li>}</ul>}
 
       <div className={`mt-8 flex flex-wrap items-center gap-x-5 gap-y-4 rounded-md ${over ? 'outline-4 outline-offset-8 outline-act' : ''}`}>
         {ready ? <><button ref={next} className="btn big" onClick={onNext}>Next: see the food to move</button>{choose}</> : <>{choose}{!some && <button className="btn2 big" onClick={onSample}>Try it with sample lists</button>}</>}
       </div>
 
       <ul className="mt-8 border-t-2 border-ink">{LISTS.map(l => row(l, false))}{EXTRAS.map(l => row(l, true))}</ul>
-      <p className="mt-3 text-soft">The lists stay on this computer. Only a message or reply you ask Claude to work on is sent to Claude. Nothing changes in your warehouse system.</p>
+      <p className="mt-3 text-soft">The lists stay on this computer. Claude sees only the messages and replies you give it. Nothing changes in your warehouse system.</p>
       {problems.length > 0 && <details className="mt-4"><summary className="link inline-flex items-center text-bad">{problems.length} {problems.length === 1 ? 'row needs' : 'rows need'} a look</summary><ul>{problems.map(p => <li key={p}>{p}</li>)}</ul></details>}
 
       <section className="mt-10"><h2 className="text-2xl">Help</h2>
@@ -62,7 +62,7 @@ export function Start({ files, today, isSample, errors, problems, ready, onFiles
         {files.pallets && <details className="border-b border-line py-2"><summary className="link flex items-center text-xl">The date is wrong</summary><label className="flex flex-wrap items-center gap-3 pb-3">What day was this pallet list made? <input className="field" type="date" value={today} onChange={e => onDay(e.target.value)} /></label></details>}
         <details className="border-b border-line py-2"><summary className="link flex items-center text-xl">How does it choose partners?</summary>
           <p>The tool follows these rules. Food bank staff have not confirmed them yet.</p>
-          <ul className="mt-1 max-w-3xl list-disc pb-3 pl-5">
+          <ul className="mt-1 list-disc pb-3 pl-5">
             <li>It lists pallets with {RULES.urgentDays} days or less left that still have cases nobody has ordered.</li>
             <li>It never offers food past its date. That food is listed separately, for someone to check and throw out.</li>
             <li>A partner must hand out food before the last day and be able to store it. Mobile markets need no storage.</li>

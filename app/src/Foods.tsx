@@ -43,8 +43,8 @@ export function Home({ sample, plan, data, statusOf, pick, onPick, onOpen }: { s
     </button>)
   return (
     <div>
-      <h1 className="max-w-4xl text-4xl sm:text-6xl">{firstOpen === undefined ? (plan.urgent.length ? 'Every pallet has a home' : `No pallet has ${RULES.urgentDays} days or less left`) : `${pallets(todo(firstOpen))} must go out ${by(firstOpen)}`}</h1>
-      <p className="mt-3 max-w-3xl text-xl">{sample && <>In this sample, today is <b>{longDate(data.today)}</b>. </>}{firstOpen === undefined ? 'Print the dock sheet, and check again tomorrow morning.' : 'Pick a day, then pick a pallet. We show you who can take it.'}</p>
+      <h1 className="text-4xl sm:text-5xl">{firstOpen === undefined ? (plan.urgent.length ? 'Every pallet has a home' : `No pallet has ${RULES.urgentDays} days or less left`) : `${pallets(todo(firstOpen))} must go out ${by(firstOpen)}`}</h1>
+      <p className="mt-3 text-xl">{sample && <>In this sample, today is <b>{longDate(data.today)}</b>. </>}{firstOpen === undefined ? 'Print the dock sheet, and check again tomorrow morning.' : 'Pick a day, then pick a pallet. We show you who can take it.'}</p>
       <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-5">
         {days.map(d => tile(d, COLOURS[dayName(addDays(data.today, d))], d === 0 ? 'Today' : dayName(addDays(data.today, d)).slice(0, 3), pallets(on(d).length), todo(d) === 0 ? '✓ All done' : on(d).length > todo(d) ? `${on(d).length - todo(d)} done` : ''))}
         {plan.checkFirst.length > 0 && tile('late', 'border-4 border-bad bg-white text-bad', 'Too late', pallets(plan.checkFirst.length), 'Check, then throw out')}
@@ -167,7 +167,7 @@ export function Food({ u, plan, data, offers, statusOf, sentText, claude, action
         <div className="flex items-start gap-5 sm:gap-8">
           <DayLabel date={addDays(data.today, p.daysLeft!)} />
           <div><h1 ref={title} tabIndex={-1} className="text-4xl outline-none sm:text-5xl">{plainName(p.item)}</h1>
-            <p className="mt-2 text-xl">{casesWord(p.freeCases)}, {n(palletLbs(p))} lb. {p.storage}.<br />Where it is: <b><span className="whitespace-nowrap">{place(p.location)}</span></b></p>
+            <p className="mt-2 text-xl">{casesWord(p.freeCases)}, {n(palletLbs(p))} lb. {p.storage === 'Dry' ? 'No cooler needed' : p.storage === 'Frozen' ? 'Needs a freezer' : 'Needs a cooler'}.<br />Where it is: <b><span className="whitespace-nowrap">{place(p.location)}</span></b></p>
             <p className="mt-1 text-soft">{p.item}, pallet {p.id}. {p.dateFrom === 'label' ? 'Date from the label.' : 'No date on the label, so this day is an estimate.'}</p></div>
         </div>
         <PalletArt u={u} statusOf={statusOf} focus={id} />
@@ -194,7 +194,7 @@ export function Food({ u, plan, data, offers, statusOf, sentText, claude, action
       ) : (
         <section className="mt-6 rounded-md border-4 border-ink px-4 py-6 sm:px-8">
           <h2 ref={card} tabIndex={-1} className="text-3xl outline-none sm:text-4xl">{u.lines.length ? (u.unplacedCases ? `${casesWord(u.unplacedCases)} still ${u.unplacedCases === 1 ? 'needs' : 'need'} a partner` : progress(u, statusOf).done ? 'This pallet has a home' : 'You have asked everyone for this pallet') : u.matches.length ? 'No partner is suggested for this pallet' : 'No partner can take it in time'}</h2>
-          <p className="mb-5 mt-2 max-w-3xl text-xl">{u.unplacedCases === 0 ? 'Go to the next pallet.' : u.lines.length ? (spare.length ? 'You have asked the best partners. Call one from the list below about the rest.' : 'No other partner can take the rest in time. Staff need to decide where it goes.') : u.matches.length ? 'The partners who could take it are already offered other food. Call one from the list below and ask if they can take more.' : 'Staff need to decide where it goes.'}</p>
+          <p className="mb-5 mt-2 text-xl">{u.unplacedCases === 0 ? 'Go to the next pallet.' : u.lines.length ? (spare.length ? 'You have asked the best partners. Call one from the list below about the rest.' : 'No other partner can take the rest in time. Staff need to decide where it goes.') : u.matches.length ? 'The partners who could take it are already offered other food. Call one from the list below and ask if they can take more.' : 'Staff need to decide where it goes.'}</p>
           <NextFood />
         </section>
       )}

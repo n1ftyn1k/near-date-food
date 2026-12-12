@@ -17,6 +17,7 @@
 }
 
 body { margin: 0; background: #fff; color: var(--color-ink); font-family: var(--font-sans); font-size: 18px; line-height: 1.5; }
+p, li { text-wrap: pretty; }
 h1, h2, h3 { font-family: var(--font-label); font-weight: 700; line-height: 1.12; text-wrap: balance; }
 :focus-visible { outline: 3px solid #d97a00; outline-offset: 2px; }
 [tabindex="-1"]:focus-visible { outline: none; }

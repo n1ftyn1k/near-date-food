@@ -26,7 +26,7 @@ export function Sheet({ plan, offers, today, statusOf, sample }: { plan: Plan; o
         <button className="link text-xl" onClick={async () => setNote(await saveFile(`near-date-plan-${today}.csv`, '﻿' + planCsv(plan, today, statusOf), 'text/csv'))}>Download the full list as a spreadsheet</button>
       </div>
       {note && <p role="status" className="mt-2 font-semibold print:hidden">{note}</p>}
-      <div ref={paper} className="mt-8 max-w-4xl print:mt-0">
+      <div ref={paper} className="mt-8 print:mt-0">
         <h2 className="text-3xl">Dock sheet, {longDate(today)}</h2>
         {sample && <p><b>Sample data, not real pallets.</b></p>}
         <h3 className="mt-6 text-2xl">Pull this food</h3>
