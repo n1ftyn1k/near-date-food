@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Near-date food explained</title>
+<meta name="claude:search" content="A one-page picture of the near-date food problem at a food bank: how many sample pallets run out on each day, how food moves today and where it gets stuck, the limits a solution must respect, and the tool being built. Bold day-of-the-week colour columns filled with pallets, a flow diagram and a who-does-what comparison.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14181d);--ink:light-dark(#1b2430,#eef2f4);--soft:light-dark(#52606d,#b3bec8);--panel:light-dark(#eef2f4,#222a33);--line:light-dark(#b9c3cb,#4a5662);--act:light-dark(#17406d,#9cc7f2);--bad:light-dark(#a61b1b,#ff9d94)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-weight:700;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5.4vw,52px);max-width:20ch}h2{font-size:clamp(27px,4vw,36px);margin-bottom:14px}h3{font-size:21px;margin-bottom:4px}
+p{margin:0 0 12px;max-width:68ch}ul,ol{margin:0;padding-left:1.2em}li{margin-bottom:8px;max-width:64ch}
+.in{max-width:1180px;margin:auto;padding:clamp(32px,5vw,56px) max(4vw,16px)}.alt{background:var(--panel)}
+.lead{font-size:20px;margin-top:16px}.tag{display:inline-block;background:#ffe14d;color:#1b2430;font-weight:600;padding:3px 12px;margin-bottom:16px}
+.week{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.day{padding:18px clamp(10px,2vw,24px) 22px;display:flex;flex-direction:column;min-height:380px}
+.day b{font:700 clamp(27px,5vw,50px)/1 "Barlow Semi Condensed",sans-serif}.day span{font-weight:600}
+.stack{margin-top:auto;padding-top:20px;display:flex;flex-wrap:wrap-reverse;gap:7px;align-content:flex-start}
+.stack i{width:clamp(22px,4vw,44px);height:clamp(18px,2.8vw,30px);border:3px solid currentColor;border-bottom-width:7px}
+.day p{margin:12px 0 0;font-size:clamp(15px,1.6vw,18px);line-height:1.3}
+figure{margin:0}figcaption{margin-top:12px;max-width:68ch}.scroll{overflow-x:auto}svg{display:block;width:100%;min-width:820px;height:auto}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:30px 56px}
+.lim{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px 40px}.lim li{border-top:6px solid #ffe14d;padding-top:10px;margin:0}
+.steps{list-style:none;padding:0;counter-reset:s;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:24px}
+.steps li{counter-increment:s;margin:0}.steps li::before{content:counter(s);display:grid;place-items:center;width:46px;height:46px;background:var(--act);color:var(--bg);font:700 25px "Barlow Semi Condensed",sans-serif;margin-bottom:10px}
+.who{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));margin-top:36px}.who div{padding:20px 22px;background:var(--panel)}.who .p{background:#17406d;color:#fff}
+.go{display:inline-flex;align-items:center;min-height:50px;padding:8px 22px;background:var(--act);color:var(--bg);font-weight:600;font-size:18px;text-decoration:none;margin-top:8px}
+a{color:var(--act)}:focus-visible{outline:3px solid #d97a00;outline-offset:2px}.small{color:var(--soft);font-size:15px}
+@media(max-width:600px){.day{min-height:330px}}
+</style></head><body>
+<header class="in"><p class="tag">All numbers come from the food bank's invented sample data</p>
+<h1>Good food runs out of days before it finds a home</h1>
+<p class="lead">On the sample Friday morning, 34 pallets have three days or less left and cases nobody has ordered. That is 22,281 lb. We picked this problem: get each pallet to a partner who can hand it out in time.</p></header>
+
+<div class="week" id="week" role="img" aria-label="Pallets by last day: Friday 2, Saturday 8, Sunday 14, Monday 10. No partner hands out food on Sunday."></div>
+
+<section class="in"><h2>Saturday is the real deadline for most of it</h2>
+<p>No partner hands out food on Sunday, so the 14 Sunday pallets must reach people by Saturday too. That makes 24 of the 34 pallets due by Saturday. Another 13 pallets are already past their date and need a staff safety check first.</p></section>
+
+<section class="alt"><div class="in"><h2>Where it goes wrong today</h2>
+<figure><div class="scroll"><svg viewBox="0 0 1100 330" role="img" aria-label="Food flows from stores to the dock to the ordering portal and partners. Short-life food cannot wait for the portal, so staff place it from memory, and some goes to waste." font-family="Barlow, sans-serif" fill="currentColor">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g fill="none" stroke="currentColor" stroke-width="2"><rect x="10" y="40" width="170" height="80"/><rect x="290" y="40" width="190" height="80"/><rect x="600" y="40" width="200" height="80"/><rect x="920" y="40" width="170" height="80"/>
+<path d="M180 80H286" marker-end="url(#a)"/><path d="M480 80H596" marker-end="url(#a)"/><path d="M800 80H916" marker-end="url(#a)"/></g>
+<g font-size="18" font-weight="600" text-anchor="middle"><text x="95" y="76">About 70 stores</text><text x="385" y="76">Warehouse dock</text><text x="700" y="76">Ordering portal</text><text x="1005" y="76">Partners</text></g>
+<g font-size="14" text-anchor="middle"><text x="95" y="99">donate near-date food</text><text x="385" y="99">weighed, tagged, sorted</text><text x="700" y="99">first come, first served</text><text x="1005" y="99">hand it to families</text>
+<text x="233" y="70">daily</text><text x="538" y="70">posted</text><text x="858" y="62">ordered up to</text><text x="858" y="102">2 weeks ahead</text></g>
+<g style="color:var(--bad)"><g fill="none" stroke="currentColor" stroke-width="3"><path d="M385 120V222" marker-end="url(#a)"/><rect x="250" y="226" width="270" height="84"/><path d="M520 268H856" stroke-dasharray="9 7" marker-end="url(#a)"/><rect x="860" y="226" width="230" height="84"/></g>
+<g fill="currentColor" text-anchor="middle"><text x="385" y="262" font-size="19" font-weight="600">Staff place it from memory</text><text x="385" y="287" font-size="14">who do we know that can take it?</text><text x="975" y="262" font-size="19" font-weight="600">Wasted</text><text x="975" y="287" font-size="14">how much is not known</text><text x="688" y="256" font-size="14">nobody found in time</text></g>
+<g font-size="15" font-weight="600"><text x="397" y="164">bread and fruit</text><text x="397" y="184">cannot wait</text></g></g>
+<path d="M520 240C700 190 880 200 985 126" fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#a)"/><text x="690" y="162" font-size="14" text-anchor="middle">when someone remembers the right partner</text>
+</svg></div><figcaption>The portal suits food that lasts. Food with days left depends on which staff member is in, and who they know.</figcaption></figure>
+<div class="two" style="margin-top:34px"><div><h3>"Oldest first" can pick the wrong pallet</h3><p>A sorted box keeps its original donation date. The oldest pallet on paper is not always the one closest to spoiling.</p></div>
+<div><h3>Nobody sees the whole picture</h3><p>Dates, storage, distribution days and truck stops sit in separate exports. The food bank's brief says there is no set system for placing short-life food.</p></div></div></div></section>
+
+<section class="in"><h2>Limits we have to build inside</h2><ul class="lim">
+<li><h3>Nothing writes into Primarius</h3>The warehouse system stays as it is. A person makes every change.</li>
+<li><h3>Exports only, not live</h3>We start from files staff can already download each morning.</li>
+<li><h3>Staff decide</h3>Food safety and the final "where does it go" are never the tool's call.</li>
+<li><h3>Nothing is sent by itself</h3>A person approves every message before a partner sees it.</li>
+<li><h3>The warehouse has no Claude</h3>Warehouse leads and drivers need paper or email.</li>
+<li><h3>IDs, not names</h3>Partners appear by number, and no records about individual families are used.</li></ul></section>
+
+<section class="alt"><div class="in"><h2>What we are building: one morning list</h2><ol class="steps">
+<li><h3>Open the exports</h3>Pallets, partners, distribution calendar and truck stops.</li>
+<li><h3>See what must move</h3>Nearest last day first. Food past its date is held apart.</li>
+<li><h3>See who can take it</h3>They hand out food in time, can store it, and can get it.</li>
+<li><h3>Approve the offer</h3>One message for each partner. A "no" moves the food to the next one.</li>
+<li><h3>Print the sheet</h3>The warehouse sees what to pull and what to leave alone.</li></ol>
+<div class="who"><div style="background:var(--bg)"><h3>Plain code</h3>Does all the counting, ranking and matching, so the same files always give the same list.</div>
+<div style="background:var(--bg)"><h3>Claude</h3>Turns warehouse names into plain words, writes the offer in English or Spanish, and reads the partner's reply.</div>
+<div class="p"><h3>Food bank staff</h3>Check the food, choose the partner, approve and send each message.</div></div>
+<p style="margin-top:30px"><b>In the sample data, 40 partners could take 22,051 lb of the 22,281 lb.</b> That uses our own guesses for how much each partner can take, which staff have not confirmed.</p>
+<a class="go" href="https://claude.ai/artifact/JdwKu8S8ZkyqUGWokZx4eA">Open the working tool</a></div></section>
+
+<section class="in"><div class="two"><div><h2>Who it is for</h2><p>The Retail Sourcing Coordinator, who would run it each morning. We still need staff to confirm that this is the right owner.</p></div>
+<div><h2>What we must ask staff</h2><ol><li>Who do you call first for short-life food, and why them?</li><li>How much extra can a partner take at short notice? We guessed 10 lb for each household.</li><li>What happens to food past its date?</li><li>Which dates does a real pallet record hold?</li><li>Who would own this tool?</li></ol></div></div>
+<p class="small" style="margin-top:26px">Sources: the near-date food brief and sample files in the <a href="https://github.com/Houston-Claude-Community/impact-labs-december-2026">organisers' repo</a>. Counts are for Friday, December 11, 2026.</p></section>
+<script>{
+const D=[['Fri',2,'#2e7d32','#fff','Last day is today'],['Sat',8,'#f08a00','#1b2430','16 partners hand out food'],['Sun',14,'#1a1a1a','#fff','Nobody hands out food, so it must go by Saturday'],['Mon',10,'#1d5fa8','#fff','18 partners hand out food']];
+document.getElementById('week').innerHTML=D.map(([d,n,b,c,t])=>`<div class="day" style="background:${b};color:${c}"><b>${d}</b><span>${n} pallets</span><p>${t}</p><div class="stack">${'<i></i>'.repeat(n)}</div></div>`).join('');
+}</script></body></html>
