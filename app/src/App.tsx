@@ -103,7 +103,7 @@ export default function App() {
         <p className="font-label text-xl font-bold">Morning List</p>
         {plan && <p className="text-right text-base">{shortDate(today)}{isSample && <span className="ml-3 rounded-sm bg-hold px-2 py-0.5 font-semibold">Sample data</span>}</p>}
       </header>
-      <nav aria-label="Steps" className="mb-8 mt-3 border-b-2 border-ink print:hidden sm:mb-10">
+      <nav aria-label="Steps" className="mb-5 mt-1 border-b-2 border-ink print:hidden sm:mb-5">
         <ol className="grid grid-cols-4 sm:flex sm:gap-10">{tabs.map(([id, name], i) => {
           const on = tab === id, done = id === 'files' && !!plan
           return <li key={id}><button disabled={!plan && id !== 'files'} aria-current={on ? 'step' : undefined} onClick={() => goTo(id)} className={`flex h-full min-h-14 w-full cursor-pointer flex-col items-center gap-1 border-b-[6px] pb-2 pt-1 text-center font-label text-base leading-tight font-bold disabled:cursor-default disabled:opacity-60 sm:flex-row sm:gap-3 sm:text-2xl ${on ? 'border-ink' : 'border-transparent text-soft'}`}>

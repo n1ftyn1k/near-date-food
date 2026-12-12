@@ -86,12 +86,12 @@ function PalletArt({ u, statusOf, focus }: { u: Placement; statusOf: StatusOf; f
   const cols = Math.max(6, Math.ceil(Math.sqrt(boxes.length * 2.2))), rows = Math.ceil(boxes.length / cols)
   const w = cols * 30, h = rows * 24
   return (
-    <div className="w-full max-w-72">
-      <svg viewBox={`-2 -2 ${w + 4} ${h + 24}`} className="block w-full" aria-hidden="true">
+    <div className="flex items-center gap-5">
+      <svg viewBox={`-2 -2 ${w + 4} ${h + 24}`} className="block w-40 shrink-0 sm:w-44" aria-hidden="true">
         {boxes.map((k, i) => { const x = (i % cols) * 30, y = h - 24 * (Math.floor(i / cols) + 1); return <g key={i}><rect className="case" x={x + 1} y={y + 1} width="28" height="22" rx="1.5" fill={CASE[k][0]} stroke="#1b2430" strokeWidth="1.5" strokeDasharray={k === 'none' ? '3 2' : undefined} /><path d={`M${x + 15} ${y + 2}v6`} stroke="#1b2430" strokeOpacity=".45" strokeWidth="4" /></g> })}
         <path d={`M0 ${h + 1}h${w}v5H0zM0 ${h + 15}h${w}v4H0zM0 ${h + 6}h22v9H0zM${w / 2 - 11} ${h + 6}h22v9h-22zM${w - 22} ${h + 6}h22v9h-22z`} fill="#b07d48" />
       </svg>
-      <ul className="mt-2">{kinds.map(k => <li key={k} className="flex items-center gap-2"><span aria-hidden="true" className="h-4 w-5 shrink-0 border-2 border-ink" style={{ background: CASE[k][0] }} /><span><b>{casesWord(count[k])}</b> {CASE[k][1]}</span></li>)}</ul>
+      <ul className="grid gap-1 leading-tight">{kinds.map(k => <li key={k} className="flex items-center gap-2"><span aria-hidden="true" className="h-4 w-5 shrink-0 border-2 border-ink" style={{ background: CASE[k][0] }} /><span><b>{casesWord(count[k])}</b> {CASE[k][1]}</span></li>)}</ul>
     </div>
   )
 }
@@ -106,7 +106,7 @@ function Steps({ at }: { at: number }) {
 function Why({ m, today }: { m: Match; today: string }) {
   const [, store, travel, sameDay] = m.reasons
   const ok = (good: boolean, text: string) => <li key={text} className="flex gap-2"><span aria-hidden="true" className={`font-bold ${good ? 'text-[#2e7d32]' : 'text-bad'}`}>{good ? '✓' : '!'}</span>{text}</li>
-  return <ul className="mt-4 grid gap-x-8 gap-y-1 text-xl sm:grid-cols-2">
+  return <ul className="mt-2 grid gap-x-8 gap-y-1 text-xl sm:grid-cols-2">
     {ok(true, `Open ${m.dist.date === today ? 'today' : dayName(m.dist.date)}, about ${m.dist.households} households`)}
     {ok(true, store)}{ok(!m.needsTruck, travel)}{m.partner.extra ? ok(true, 'On your extra-food list') : ok(m.partner.sameDay === 'yes', sameDay)}
   </ul>
@@ -152,28 +152,28 @@ export function Food({ u, plan, data, offers, statusOf, sentText, claude, action
   return (
     <div>
       <button className="link text-xl" onClick={onBack}>Back to all food</button>
-      <div className="mt-4 grid gap-8 md:grid-cols-[1fr_18rem]">
+      <div className="mt-2 grid items-start gap-6 lg:grid-cols-[1fr_25rem]">
         <div className="flex items-start gap-5 sm:gap-8">
           <DayLabel date={addDays(data.today, p.daysLeft!)} />
-          <div><h1 ref={title} tabIndex={-1} className="text-4xl outline-none sm:text-6xl">{plainName(p.item)}</h1>
+          <div><h1 ref={title} tabIndex={-1} className="text-4xl outline-none sm:text-5xl">{plainName(p.item)}</h1>
             <p className="mt-2 text-xl">{casesWord(p.freeCases)}, {n(palletLbs(p))} lb. {p.storage}.<br />Find it at <b>{p.location}</b>.</p>
             <p className="mt-1 text-soft">{p.item}, pallet {p.id}. {p.dateFrom === 'label' ? 'Date from the label.' : 'No date on the label, so this day is an estimate.'}</p></div>
         </div>
         <PalletArt u={u} statusOf={statusOf} focus={id} />
       </div>
 
-      <p role="status" className={saved ? 'mt-8 text-xl font-semibold text-[#2e7d32]' : 'sr-only'}>{saved && `✓ ${saved}`}</p>
+      <p role="status" className={saved ? 'mt-4 text-xl font-semibold text-[#2e7d32]' : 'sr-only'}>{saved && `✓ ${saved}`}</p>
 
       {line && match && offer && status ? (
-        <section key={line.partnerId} className="mt-6 overflow-hidden rounded-md border-4 border-act">
+        <section key={line.partnerId} className="mt-4 overflow-hidden rounded-md border-4 border-act">
           <Steps at={status === 'suggested' ? (writing ? 1 : 0) : 2} />
-          <div className="px-4 pt-6 sm:px-8">
+          <div className="px-4 pt-4 sm:px-8">
             <h2 ref={card} tabIndex={-1} className="text-3xl outline-none sm:text-4xl">{status === 'accepted' ? `${partnerName(line.partnerId)} said yes` : status === 'sent' ? (justCopied ? `Copied. Paste it into your email to ${partnerName(line.partnerId)} and send it.` : `You asked ${partnerName(line.partnerId)} to take ${casesWord(line.cases)}`) : writing ? `Read the message to ${partnerName(line.partnerId)}` : `Ask ${partnerName(line.partnerId)} to take ${casesWord(line.cases)}`}</h2>
             {status === 'suggested' && !writing && <>
               <p className="mt-1 text-xl">{match.partner.type} in {match.partner.town}. Why them:</p>
               <Why m={match} today={data.today} />
               {also.length > 0 && <p className="mt-4 text-xl">You can offer them <b>{also.map(x => `${casesWord(x.cases)} of ${inSentence(x.pallet.item)}`).join(' and ')}</b> in the same message.</p>}
-              <div className="mb-8 mt-6 flex flex-wrap items-center gap-x-8 gap-y-3">
+              <div className="mb-6 mt-3 flex flex-wrap items-center gap-x-8 gap-y-3">
                 <button className="btn big" onClick={() => { setWriting(true); setSaved(''); requestAnimationFrame(() => card.current?.focus()) }}>Show me the message</button>
                 <button className="link text-xl" onClick={() => { onSkip(line.partnerId); goTo(null) }}>Skip this partner today</button></div></>}
           </div>
