@@ -8,10 +8,10 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif}
 h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-weight:700;line-height:1.08;margin:0;text-wrap:balance}
-h1{font-size:clamp(34px,5.4vw,52px);max-width:20ch}h2{font-size:clamp(27px,4vw,36px);margin-bottom:14px}h3{font-size:21px;margin-bottom:4px}
+h1{font-size:clamp(30px,3.6vw,42px);max-width:none}h2{font-size:clamp(27px,4vw,36px);margin-bottom:14px}h3{font-size:21px;margin-bottom:4px}
 p{margin:0 0 12px;max-width:68ch}ul,ol{margin:0;padding-left:1.2em}li{margin-bottom:8px;max-width:64ch}
 .in{max-width:1180px;margin:auto;padding:clamp(32px,5vw,56px) max(4vw,16px)}.alt{background:var(--panel)}
-.lead{font-size:20px;margin-top:16px}.tag{display:inline-block;background:#ffe14d;color:#1b2430;font-weight:600;padding:3px 12px;margin-bottom:16px}
+.lead{font-size:20px;margin-top:16px}.tag{display:inline-block;background:#ffe14d;color:#1b2430;font-weight:600;padding:3px 12px;margin:14px 0 0}
 .week{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
 .day{padding:18px clamp(10px,2vw,24px) 22px;display:flex;flex-direction:column;min-height:380px}
 .day b{font:700 clamp(27px,5vw,50px)/1 "Barlow Semi Condensed",sans-serif}.day span{font-weight:600}
@@ -28,7 +28,7 @@ figure{margin:0}figcaption{margin-top:12px;max-width:68ch}.scroll{overflow-x:aut
 a{color:var(--act)}:focus-visible{outline:3px solid #d97a00;outline-offset:2px}.small{color:var(--soft);font-size:15px}
 .pic{background:#fff;padding:12px}.pic svg{min-width:700px;max-width:1000px;margin:auto}.three{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
 @media(max-width:600px){.day{min-height:330px}}
-.story{margin:34px 0 0;border-top:3px solid var(--ink)}.story div{display:grid;grid-template-columns:190px 1fr;gap:4px 28px;padding:16px 0;border-bottom:1px solid var(--line)}
+.story{margin:24px 0 0;border-top:3px solid var(--ink)}.story div{display:grid;grid-template-columns:190px 1fr;gap:4px 28px;padding:16px 0;border-bottom:1px solid var(--line)}
 .story dt{font:700 23px/1.2 "Barlow Semi Condensed",sans-serif}.story dd{margin:0;font-size:19px;max-width:70ch}
 .ba{width:100%;border-collapse:collapse}.ba th,.ba td{text-align:left;vertical-align:top;padding:16px 24px 16px 0;width:50%}.ba thead th{font:700 23px "Barlow Semi Condensed",sans-serif;border-bottom:3px solid var(--ink)}
 .ba tbody tr{border-bottom:1px solid var(--line)}.ba td:first-child{color:var(--bad)}.ba td:last-child{font-weight:600}
@@ -42,8 +42,8 @@ a{color:var(--act)}:focus-visible{outline:3px solid #d97a00;outline-offset:2px}.
 @media(max-width:860px){.chain{grid-template-columns:1fr}.chain li+li::before{left:24px;top:-24px;margin:0;border:11px solid transparent;border-top:15px solid var(--ink);border-bottom:0}}
 @media(max-width:600px){.story div{grid-template-columns:1fr}.ba th,.ba td{padding-right:14px}.pts{font-size:14px;line-height:1.3}.pts th,.pts td{padding-right:7px}}
 </style></head><body>
-<header class="in"><p class="tag">All numbers come from invented sample data: the organisers' files and our made-up extra-food list</p>
-<h1>Good food runs out of days before it finds a home</h1>
+<header class="in"><h1>Getting food that's close to its date to the right partner in time</h1>
+<p class="tag">All numbers are from invented data</p>
 <dl class="story">
 <div><dt>The problem</dt><dd>Some donated food has only days left. Where it goes depends on which staff member is in, and which partners they know.</dd></div>
 <div><dt>What we built</dt><dd>One morning list for operations staff. It shows what must go out, who can take it and why, with the message already written.</dd></div>
@@ -65,7 +65,7 @@ a{color:var(--act)}:focus-visible{outline:3px solid #d97a00;outline-offset:2px}.
 <tr><td>"Oldest first" can pick the wrong pallet, because a sorted box keeps its old donation date.</td><td>Pallets are ranked by days left.</td></tr>
 <tr><td>Storage, opening days and truck stops sit in separate files.</td><td>One screen says who is open in time, who can store it and how it gets there.</td></tr>
 <tr><td>Offers mean a round of phone calls and emails.</td><td>One message per partner, already written. Each answer is recorded.</td></tr>
-<tr><td>Past-date food sits in the same list as good food.</td><td>It is listed apart, for staff to check and throw out. It is never offered.</td></tr></tbody></table></div></section>
+<tr><td>Past-date food sits in the same list as food that can still go out.</td><td>It is listed apart, for staff to check and throw out. It is never offered.</td></tr></tbody></table></div></section>
 
 <section class="in"><h2>How it works: four screens</h2><ol class="shots">
 <li><h3>1. Open lists</h3><span>Staff open the files they already export: pallets, partners and the calendar.</span><img src="step-1.png" width="1000" height="860" alt="Open lists screen with a green tick beside each list"></li>
