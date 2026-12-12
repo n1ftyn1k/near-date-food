@@ -117,7 +117,7 @@ export default function App() {
         {data && plan && <>
           {decisions.declined.length > 0 && (tab === 'list' || tab === 'replies') && <p className="mb-6">Not today: {decisions.declined.map(id => <button key={id} className="link mr-4" onClick={() => decide({ ...decisions, declined: decisions.declined.filter(x => x !== id) })}>Put back {id}</button>)}</p>}
           {tab === 'list' && (food
-            ? <Food key={food.pallet.id} u={food} plan={plan} data={data} offers={offers} statusOf={statusOf} sentText={id => decisions.offers[id]?.text} claude={claude} actions={actions} onSkip={skip} onOpen={setFoodId} onBack={() => setFoodId(null)} />
+            ? <Food key={food.pallet.id} u={food} plan={plan} data={data} offers={offers} statusOf={statusOf} sentText={id => decisions.offers[id]?.text} claude={claude} actions={actions} onSkip={skip} onOpen={setFoodId} onBack={() => goTo('list')} />
             : <Home plan={plan} data={data} statusOf={statusOf} pick={day} onPick={setDay} onOpen={setFoodId} />)}
           {tab === 'replies' && <Replies offers={offers} today={today} statusOf={statusOf} sentText={id => decisions.offers[id]?.text} claude={claude} actions={actions} onMove={() => goTo('list')} onPrint={() => goTo('sheet')} />}
           {tab === 'sheet' && <Sheet plan={plan} offers={offers} today={today} statusOf={statusOf} sample={isSample} />}

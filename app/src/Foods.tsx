@@ -54,12 +54,11 @@ export function Home({ plan, data, statusOf, pick, onPick, onOpen }: { plan: Pla
           <ul className="mt-4 border-t-2 border-ink">
             {on(chosen).map(u => {
               const p = progress(u, statusOf)
-              const first = u === on(chosen).find(x => progress(x, statusOf).text === 'See partners')
               return (
                 <li key={u.pallet.id} className="border-b border-line">
                   <button className="group flex w-full cursor-pointer flex-wrap items-center gap-x-6 gap-y-3 px-2 py-5 text-left hover:bg-panel sm:flex-nowrap sm:px-4" onClick={() => onOpen(u.pallet.id)}>
                     <span className="grow basis-60"><b className="font-label text-2xl leading-tight sm:text-3xl">{plainName(u.pallet.item)}</b><span className="block text-xl">{casesWord(u.pallet.freeCases)}, {n(palletLbs(u.pallet))} lb, at {u.pallet.location}</span></span>
-                    {p.text === 'See partners' ? <span className={`${first ? 'btn' : 'btn2'} grid place-items-center group-hover:bg-act group-hover:text-white`}>See who can take it</span>
+                    {p.text === 'See partners' ? <span className="btn2 grid place-items-center group-hover:bg-act group-hover:text-white">See who can take it</span>
                       : <span className={`text-xl font-semibold ${p.done ? 'text-[#2e7d32]' : u.lines.length ? '' : 'text-bad'}`}>{p.done && '✓ '}{p.text}<span className="ml-4 font-normal text-act underline underline-offset-4">Open</span></span>}
                   </button>
                 </li>

@@ -87,7 +87,7 @@ It is a working first version, not a finished product. It has only run on invent
 
 1. Download [`near-date-food.html`](near-date-food.html) (use the "Download raw file" button).
 2. Double-click it. It opens in your browser. There is nothing to install.
-3. **Open lists.** Click **Try it with sample lists**, then follow the blue button on each screen.
+3. **Open lists.** Click **Try it with sample lists**, then the blue **Next** button.
 4. **Move food.** Pick a day, then a pallet. The tool names the best partner and says why. Click **Show me the message**, then
    **Copy this message**.
 5. **Answers.** Click what the partner said: **Yes, all of it**, **Only some** or **No**. The drawing of the pallet turns green as
