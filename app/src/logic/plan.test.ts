@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { addDays, buildData, detectKind, makePlan, matchPartners, olderButFresher, totals, waste, type Data, type Distribution, type Pallet, type Partner } from './plan'
+import { addDays, buildData, detectKind, makePlan, matchPartners, olderButFresher, stillFree, totals, waste, type Data, type Distribution, type Pallet, type Partner } from './plan'
 
 const today = '2026-12-11' // a Friday
 const pallet = (o: Partial<Pallet> = {}): Pallet => ({
@@ -124,4 +124,16 @@ test('past the label date is waste, past our estimate needs a look, and the whol
   expect(waste(plan).takeOut.map(p => p.id)).toEqual(['A'])
   expect(waste(plan).lookFirst.map(p => p.id)).toEqual(['B'])
   expect(totals(plan).checkLbs).toBe(400)
+})
+test('changing an answer gives back only the cases nobody else has taken since', () => {
+  // 36 cases. P1 was offered 15 and took 8, then P2 took 20 and P3 took the last 8.
+  const offered = [{ palletId: 'A', partnerId: 'P1', cases: 15, lbs: 150 }]
+  const others = [{ palletId: 'A', partnerId: 'P2', cases: 20, lbs: 200 }, { palletId: 'A', partnerId: 'P3', cases: 8, lbs: 80 }]
+  expect(stillFree(offered, others, [pallet({ freeCases: 36 })])).toEqual([{ palletId: 'A', partnerId: 'P1', cases: 8, lbs: 80 }])
+  expect(stillFree(offered, [], [pallet({ freeCases: 36 })])).toEqual(offered)
+  expect(stillFree(offered, [{ ...others[0], cases: 36 }], [pallet({ freeCases: 36 })])).toEqual([])
+})
+test('unplaced cases never go below zero, even if too many were promised', () => {
+  const fixed = [{ palletId: 'A', partnerId: 'P1', cases: 25, lbs: 250 }]
+  expect(makePlan(data(), fixed).urgent[0].unplacedCases).toBe(0)
 })

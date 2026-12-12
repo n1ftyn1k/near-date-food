@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useClaude } from './claude'
 import { readCsv } from './logic/csv'
 import { offersByPartner, partnerName, shortDate, type Offer, type Status } from './logic/offers'
-import { buildData, detectKind, makePlan, type FileKind, type Line } from './logic/plan'
+import { buildData, detectKind, makePlan, stillFree, type FileKind, type Line } from './logic/plan'
 import { Food, Home, type DayPick } from './Foods'
 import { Replies } from './Offers'
 import { SAMPLE } from './sample'
@@ -10,7 +10,8 @@ import { Sheet } from './Sheet'
 import { Start, type Files } from './Start'
 
 type Tab = 'files' | 'list' | 'replies' | 'sheet'
-type Decisions = { declined: string[]; offers: Record<string, { status: 'sent' | 'accepted'; lines: Line[]; offered: Line[]; text: string }> }
+/** `declined` is everyone to leave out today. `refused` is the part of it who said no, the rest were skipped. */
+type Decisions = { declined: string[]; refused?: string[]; offers: Record<string, { status: 'sent' | 'accepted'; lines: Line[]; offered: Line[]; text: string }> }
 const NONE: Decisions = { declined: [], offers: {} }
 
 const toFiles = (f: Partial<Record<FileKind, { name: string; text: string }>>): Files => Object.fromEntries(Object.entries(f).map(([k, x]) => [k, { ...x, rows: readCsv(x.text).rows }]))
@@ -76,6 +77,9 @@ export default function App() {
 
   const openSample = () => { const f = toFiles(SAMPLE); setErrors([]); setOpened({ files: f, isSample: true, today: newestDay(f) }); setDay(null) }
 
+  const refused = decisions.refused ?? []
+  const skipped = decisions.declined.filter(id => !refused.includes(id))
+  const putBack = (id: string) => decide({ ...decisions, declined: decisions.declined.filter(x => x !== id), refused: refused.filter(x => x !== id) })
   const skip = (id: string) => decide({ ...decisions, declined: [...decisions.declined, id] })
   const actions = {
     onSend: (o: Offer, text: string) => {
@@ -84,11 +88,11 @@ export default function App() {
     },
     onAnswer: (id: string, lines: Line[]) => {
       const { [id]: old, ...rest } = decisions.offers
-      decide(lines.length ? { ...decisions, offers: { ...rest, [id]: { ...old, status: 'accepted', lines } } } : { declined: [...decisions.declined, id], offers: rest })
+      decide(lines.length ? { ...decisions, offers: { ...rest, [id]: { ...old, status: 'accepted', lines } } } : { declined: [...decisions.declined, id], refused: [...refused, id], offers: rest })
     },
     onUndo: (id: string) => {
       const { [id]: old, ...rest } = decisions.offers
-      decide({ ...decisions, offers: old.status === 'accepted' ? { ...rest, [id]: { ...old, status: 'sent', lines: old.offered } } : rest })
+      decide({ ...decisions, offers: old.status === 'accepted' ? { ...rest, [id]: { ...old, status: 'sent', lines: stillFree(old.offered, Object.values(rest).flatMap(o => o.lines), data!.pallets) } } : rest })
     },
   }
 
@@ -115,11 +119,11 @@ export default function App() {
             <p className="pb-3">This clears everything recorded for this day: messages, answers and skipped partners. <button className="link ml-2 text-bad" onClick={() => decide({ offers: {}, declined: [] })}>Yes, start over</button></p></details>}
         </Start>}
         {data && plan && <>
-          {decisions.declined.length > 0 && (tab === 'list' || tab === 'replies') && <p className="mb-6">Skipped today: {decisions.declined.map(id => <button key={id} className="link mr-4" onClick={() => decide({ ...decisions, declined: decisions.declined.filter(x => x !== id) })}>Put back {partnerName(id)}</button>)}</p>}
+          {skipped.length > 0 && (tab === 'list' || tab === 'replies') && <p className="mb-6">Skipped today: {skipped.map(id => <button key={id} className="link mr-4" onClick={() => putBack(id)}>Put back {partnerName(id)}</button>)}</p>}
           {tab === 'list' && (food
-            ? <Food key={food.pallet.id} u={food} plan={plan} data={data} offers={offers} statusOf={statusOf} sentText={id => decisions.offers[id]?.text} claude={claude} actions={actions} onSkip={skip} onOpen={setFoodId} onBack={() => goTo('list')} />
+            ? <Food key={food.pallet.id} u={food} plan={plan} data={data} offers={offers} statusOf={statusOf} sentText={id => decisions.offers[id]?.text} claude={claude} actions={actions} refused={refused} onPutBack={putBack} onSkip={skip} onOpen={setFoodId} onBack={() => goTo('list')} />
             : <Home plan={plan} data={data} statusOf={statusOf} pick={day} onPick={setDay} onOpen={setFoodId} />)}
-          {tab === 'replies' && <Replies offers={offers} today={today} statusOf={statusOf} sentText={id => decisions.offers[id]?.text} claude={claude} actions={actions} onMove={() => goTo('list')} onPrint={() => goTo('sheet')} />}
+          {tab === 'replies' && <Replies offers={offers} today={today} statusOf={statusOf} sentText={id => decisions.offers[id]?.text} claude={claude} actions={actions} onMove={() => goTo('list')} onPrint={() => goTo('sheet')} refused={refused} onPutBack={putBack} toAsk={plan.urgent.filter(u => u.lines.some(l => statusOf(l.partnerId) === 'suggested')).length} />}
           {tab === 'sheet' && <Sheet plan={plan} offers={offers} today={today} statusOf={statusOf} sample={isSample} />}
         </>}
       </main>

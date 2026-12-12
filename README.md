@@ -131,7 +131,7 @@ by someone signed in to Claude.
 |---|---|
 | Screens | React 19 and TypeScript, styled with Tailwind CSS 4 |
 | Reading the files | Papa Parse, a CSV reader |
-| Rules and counting | Plain TypeScript functions, kept apart from the screens, with 32 Vitest tests |
+| Rules and counting | Plain TypeScript functions, kept apart from the screens, with 35 Vitest tests |
 | Build | Vite, with a plugin that packs everything into one HTML file |
 | Claude | Runs when the page is opened as a Claude artifact, on the user's own account |
 | Saved work | The browser's own storage, on that computer only |

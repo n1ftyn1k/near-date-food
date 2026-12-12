@@ -49,6 +49,16 @@ export function place(location: string): string {
 }
 export const casesWord = (n: number) => `${n} ${n === 1 ? 'case' : 'cases'}`
 
+/** What an answer changed, in one line. */
+export function answerNote(id: string, offeredLines: Line[], takenLines: Line[]): string {
+  const total = (lines: Line[]) => lines.reduce((s, l) => s + l.cases, 0)
+  const offered = total(offeredLines), taken = total(takenLines), left = offered - taken
+  const rest = left ? ` ${casesWord(left)} ${left === 1 ? 'is' : 'are'} free for another partner.` : ''
+  const from = offeredLines.length > 1 ? ` from ${offeredLines.length} pallets` : ''
+  if (!taken) return `Saved. ${partnerName(id)} said no.${rest}`
+  return `Saved. ${partnerName(id)} takes ${left ? `${taken} of ${casesWord(offered)}` : `${taken > 1 ? 'all ' : ''}${casesWord(taken)}`}${from}.${rest}`
+}
+
 export function howItGetsThere(m: Match): string {
   if (m.dist.type === 'Mobile market') return 'We would add it to the food we already drop at your market.'
   if (m.needsTruck) return 'We will confirm how it gets to you if you can take it.'

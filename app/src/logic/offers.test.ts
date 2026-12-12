@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { checkDraft, checkReply, offersByPartner, offerText, inSentence, plainName, planCsv, place } from './offers'
+import { answerNote, checkDraft, checkReply, offersByPartner, offerText, inSentence, plainName, planCsv, place } from './offers'
 import { makePlan, type Data, type Pallet } from './plan'
 
 const today = '2026-12-11'
@@ -58,4 +58,14 @@ test('a rack location says which part of the warehouse it is in', () => {
   expect(place('F-21-3')).toBe('freezer, rack F-21-3')
   expect(place('DOCK')).toBe('on the dock, not put away yet')
   expect(place('Z-9')).toBe('Z-9')
+})
+
+test('after an answer, staff see what was taken and what is free again', () => {
+  const lines = (...cases: number[]) => cases.map((c, i) => ({ palletId: `PID${i}`, partnerId: 'P-067', cases: c, lbs: c * 10 }))
+  expect(answerNote('P-067', lines(15), lines(15))).toBe('Saved. Partner 067 takes all 15 cases.')
+  expect(answerNote('P-067', lines(15), lines(8))).toBe('Saved. Partner 067 takes 8 of 15 cases. 7 cases are free for another partner.')
+  expect(answerNote('P-067', lines(15), lines(14))).toBe('Saved. Partner 067 takes 14 of 15 cases. 1 case is free for another partner.')
+  expect(answerNote('P-067', lines(15), [])).toBe('Saved. Partner 067 said no. 15 cases are free for another partner.')
+  expect(answerNote('P-067', lines(8, 9), lines(8, 9))).toBe('Saved. Partner 067 takes all 17 cases from 2 pallets.')
+  expect(answerNote('P-049', lines(1), lines(1))).toBe('Saved. Partner 049 takes 1 case.')
 })

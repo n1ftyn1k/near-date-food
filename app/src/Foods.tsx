@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Claude } from './claude'
 import { COLOURS, DayLabel } from './DayLabel'
-import { casesWord, inSentence, partnerName, place, plainName, shortDate, type Offer, type Status } from './logic/offers'
+import { answerNote, casesWord, inSentence, partnerName, place, plainName, shortDate, type Offer, type Status } from './logic/offers'
 import { addDays, dayName, olderButFresher, palletLbs, RULES, waste, wholeLbs, type Data, type Line, type Match, type Pallet, type Placement, type Plan } from './logic/plan'
 import { Card, type Actions } from './Offers'
 
@@ -9,15 +9,17 @@ const n = (x: number) => Math.round(x).toLocaleString('en-US')
 type StatusOf = (id: string) => Status
 
 /** Where one pallet stands, in a few words. */
-export function progress(u: Placement, statusOf: StatusOf): { text: string; done: boolean } {
+export function progress(u: Placement, statusOf: StatusOf): { text: string; done: boolean; yes: number; asked: number } {
   const count = (s: Status) => u.lines.filter(l => statusOf(l.partnerId) === s)
   const yes = count('accepted').reduce((s, l) => s + l.cases, 0)
-  if (yes >= u.pallet.freeCases) return { text: 'All placed', done: true }
+  const asked = count('sent').reduce((s, l) => s + l.cases, 0)
+  const say = (text: string, done = false) => ({ text, done, yes, asked })
+  if (yes >= u.pallet.freeCases) return say('All placed', true)
   const left = casesWord(u.pallet.freeCases - yes)
-  if (count('suggested').length) return { text: 'See partners', done: false }
-  if (count('sent').length) return { text: 'Waiting for an answer', done: false }
-  if (!u.lines.length) return { text: u.matches.length ? 'Call a partner' : 'No partner found', done: false }
-  return { text: yes ? `${left} left to place` : 'See partners', done: false }
+  if (count('suggested').length) return say('See partners')
+  if (count('sent').length) return say('Waiting for an answer')
+  if (!u.lines.length) return say(u.matches.length ? 'Call a partner' : 'No partner found')
+  return say(yes ? `${left} left to place` : 'See partners')
 }
 const others = (u: Placement) => u.matches.filter(m => !u.lines.some(l => l.partnerId === m.partner.id))
 const pallets = (x: number) => `${x} ${x === 1 ? 'pallet' : 'pallets'}`
@@ -57,8 +59,9 @@ export function Home({ plan, data, statusOf, pick, onPick, onOpen }: { plan: Pla
               return (
                 <li key={u.pallet.id} className="border-b border-line">
                   <button className="group flex w-full cursor-pointer flex-wrap items-center gap-x-6 gap-y-3 px-2 py-5 text-left hover:bg-panel sm:flex-nowrap sm:px-4" onClick={() => onOpen(u.pallet.id)}>
-                    <span className="grow basis-60"><b className="font-label text-2xl leading-tight sm:text-3xl">{plainName(u.pallet.item)}</b><span className="block text-xl">{casesWord(u.pallet.freeCases)}, {n(palletLbs(u.pallet))} lb. Where: {place(u.pallet.location)}</span></span>
-                    {p.text === 'See partners' ? <span className="btn2 grid place-items-center group-hover:bg-act group-hover:text-white">See who can take it</span>
+                    <span className="grow basis-60"><b className="font-label text-2xl leading-tight sm:text-3xl">{plainName(u.pallet.item)}</b><span className="block text-xl">{casesWord(u.pallet.freeCases)}, {n(palletLbs(u.pallet))} lb. Where: <span className="whitespace-nowrap">{place(u.pallet.location)}</span></span>
+                      {!p.done && p.yes + p.asked > 0 && <span className="block text-xl font-semibold">{p.yes > 0 && <span className="mr-4 text-[#2e7d32]">✓ {p.yes} of {casesWord(u.pallet.freeCases)} placed</span>}{p.asked > 0 && <span>{casesWord(p.asked)} waiting for an answer</span>}</span>}</span>
+                    {p.text === 'See partners' ? <span className="btn2 grid place-items-center group-hover:bg-act group-hover:text-white">{p.yes + p.asked > 0 ? 'Ask next partner' : 'See who can take it'}</span>
                       : <span className={`text-xl font-semibold ${p.done ? 'text-[#2e7d32]' : u.lines.length ? '' : 'text-bad'}`}>{p.done && '✓ '}{p.text}<span className="ml-4 font-normal text-act underline underline-offset-4">Open</span></span>}
                   </button>
                 </li>
@@ -119,7 +122,8 @@ function Why({ m, today }: { m: Match; today: string }) {
   </ul>
 }
 
-export function Food({ u, plan, data, offers, statusOf, sentText, claude, actions, onSkip, onOpen, onBack }: {
+export function Food({ u, plan, data, offers, statusOf, sentText, claude, actions, refused, onPutBack, onSkip, onOpen, onBack }: {
+  refused: string[]; onPutBack: (id: string) => void
   u: Placement; plan: Plan; data: Data; offers: Offer[]; statusOf: StatusOf; sentText: (id: string) => string | undefined
   claude: Claude; actions: Actions; onSkip: (id: string) => void; onOpen: (palletId: string) => void; onBack: () => void
 }) {
@@ -149,7 +153,7 @@ export function Food({ u, plan, data, offers, statusOf, sentText, claude, action
   const goTo = (partnerId: string | null, note = '') => { setPicked(partnerId); setWriting(false); setSaved(note); requestAnimationFrame(() => { card.current?.focus({ preventScroll: true }); card.current?.scrollIntoView({ block: 'center' }) }) }
   const wrapped: Actions = {
     onSend: (o, text) => { actions.onSend(o, text); setCopied(o.partnerId); goTo(o.partnerId) },
-    onAnswer: (partnerId, lines) => { actions.onAnswer(partnerId, lines); goTo(null, lines.length ? `Saved. ${partnerName(partnerId)} said yes.` : `Saved. ${partnerName(partnerId)} said no.`) },
+    onAnswer: (partnerId, lines) => { actions.onAnswer(partnerId, lines); goTo(null, answerNote(partnerId, offers.find(o => o.partnerId === partnerId)?.lines ?? [], lines)) },
     onUndo: partnerId => { actions.onUndo(partnerId); goTo(partnerId) },
   }
   const NextFood = () => <div className="flex flex-wrap gap-4">
@@ -163,7 +167,7 @@ export function Food({ u, plan, data, offers, statusOf, sentText, claude, action
         <div className="flex items-start gap-5 sm:gap-8">
           <DayLabel date={addDays(data.today, p.daysLeft!)} />
           <div><h1 ref={title} tabIndex={-1} className="text-4xl outline-none sm:text-5xl">{plainName(p.item)}</h1>
-            <p className="mt-2 text-xl">{casesWord(p.freeCases)}, {n(palletLbs(p))} lb. {p.storage}.<br />Where it is: <b>{place(p.location)}</b></p>
+            <p className="mt-2 text-xl">{casesWord(p.freeCases)}, {n(palletLbs(p))} lb. {p.storage}.<br />Where it is: <b><span className="whitespace-nowrap">{place(p.location)}</span></b></p>
             <p className="mt-1 text-soft">{p.item}, pallet {p.id}. {p.dateFrom === 'label' ? 'Date from the label.' : 'No date on the label, so this day is an estimate.'}</p></div>
         </div>
         <PalletArt u={u} statusOf={statusOf} focus={id} />
@@ -202,6 +206,7 @@ export function Food({ u, plan, data, offers, statusOf, sentText, claude, action
             <span className="text-xl"><b>{partnerName(l.partnerId)}</b>, {casesWord(l.cases)}<span className="block text-lg">{s === 'accepted' ? <b className="text-[#2e7d32]">✓ Said yes</b> : s === 'sent' ? 'Waiting for an answer' : u.matches.find(m => m.partner.id === l.partnerId)?.partner.town}</span></span>
             <button className="btn2" onClick={() => { setCopied(null); goTo(l.partnerId) }}>{s === 'suggested' ? `Ask ${partnerName(l.partnerId)}` : s === 'sent' ? 'Record answer' : 'Change answer'}</button></li> })}</ul></section>}
 
+      {refused.length > 0 && <p className="mt-6 text-xl">Said no today: {refused.map(x => <button key={x} className="link mr-4" onClick={() => { onPutBack(x); goTo(null) }}>Put back {partnerName(x)}</button>)}</p>}
       {spare.length > 0 && !progress(u, statusOf).done && <details className="mt-6" open={!u.lines.length || (!line && u.unplacedCases > 0)}><summary className="link inline-flex items-center text-xl">{spare.length} {u.lines.length ? 'more ' : ''}{spare.length === 1 ? 'partner' : 'partners'} {u.unplacedCases ? 'to call' : 'if someone says no'}</summary>
         <ul className="mt-2 grid gap-2">{spare.map(m => <li key={m.partner.id}><b>{partnerName(m.partner.id)}</b>, {m.partner.town}. {m.reasons[0]}.</li>)}</ul></details>}
       {!p.posted && <p className="mt-6">This pallet is not on the ordering portal, so partners cannot see it there.</p>}
@@ -218,7 +223,7 @@ export function Waste({ plan, data }: { plan: Plan; data: Data }) {
   const part = (title: string, text: string, date: string, list: Pallet[]) => list.length > 0 && (
     <div className="px-5 py-4"><h3 className="text-2xl">{title}</h3><p>{text}</p>
       <ul className="mt-2">{list.map(p => <li key={p.id} className="flex flex-wrap justify-between gap-x-6 border-t border-line py-2">
-        <span><b>{plainName(p.item)}</b>, {n(wholeLbs(p))} lb{promised(p)}</span><span>Where: <b>{place(p.location)}</b>. {date}: <b>{shortDate(addDays(data.today, p.daysLeft!))}</b></span></li>)}</ul></div>)
+        <span><b>{plainName(p.item)}</b>, {n(wholeLbs(p))} lb{promised(p)}</span><span>Where: <b><span className="whitespace-nowrap">{place(p.location)}</span></b>. {date}: <b>{shortDate(addDays(data.today, p.daysLeft!))}</b></span></li>)}</ul></div>)
   return (
     <section className="mt-12 border-4 border-bad">
       <div className="border-b-4 border-bad px-5 py-4"><h2 className="text-3xl">Too late: {n(plan.checkFirst.reduce((s, p) => s + wholeLbs(p), 0))} lb is past its date</h2><p>This tool never offers this food to a partner.</p></div>

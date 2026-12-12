@@ -144,6 +144,15 @@ export function matchPartners(pallet: Pallet, data: Data): Match[] {
   return out.sort((a, b) => b.score - a.score || b.dist.households - a.dist.households || a.partner.id.localeCompare(b.partner.id))
 }
 
+/** When an answer is changed, the partner gets back what they were offered, less anything others have been given since. */
+export function stillFree(offered: Line[], others: Line[], pallets: Pallet[]): Line[] {
+  return offered.flatMap(l => {
+    const free = pallets.find(p => p.id === l.palletId)?.freeCases ?? 0
+    const cases = Math.min(l.cases, free - others.filter(x => x.palletId === l.palletId).reduce((s, x) => s + x.cases, 0))
+    return cases > 0 ? [{ ...l, cases, lbs: (l.lbs / l.cases) * cases }] : []
+  })
+}
+
 export type Line = { palletId: string; partnerId: string; cases: number; lbs: number }
 export type Placement = { pallet: Pallet; matches: Match[]; lines: Line[]; unplacedCases: number }
 export type Plan = { urgent: Placement[]; checkFirst: Pallet[]; noDate: Pallet[] }
@@ -185,7 +194,7 @@ export function makePlan(data: Data, fixed: Line[] = [], declined: string[] = []
       usedPallets.set(roomKey, (usedPallets.get(roomKey) ?? 0) + cases / casesPerPallet)
       left -= cases
     }
-    return { pallet, matches, lines, unplacedCases: left }
+    return { pallet, matches, lines, unplacedCases: Math.max(0, left) }
   })
   return { urgent, checkFirst, noDate: data.pallets.filter(p => p.daysLeft == null) }
 }

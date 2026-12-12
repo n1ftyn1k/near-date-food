@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { CLAUDE_STATE, claudeError, type Claude } from './claude'
 import { DayLabel } from './DayLabel'
-import { casesWord, checkDraft, checkReply, draftPrompt, inSentence, offerText, partnerName, plainName, replyPrompt, useBy, type Offer, type Status } from './logic/offers'
+import { answerNote, casesWord, checkDraft, checkReply, draftPrompt, inSentence, offerText, partnerName, plainName, replyPrompt, useBy, type Offer, type Status } from './logic/offers'
 import { addDays, type Line } from './logic/plan'
 
 export type Actions = {
@@ -98,15 +98,21 @@ export function Card({ o, today, status, sentText, claude, actions, justCopied }
 const HEAD: [Status, string][] = [['sent', 'Waiting for an answer'], ['accepted', 'Said yes']]
 
 /** Every partner we have written to, so answers can be filled in as they arrive. */
-export function Replies({ offers, today, statusOf, sentText, claude, actions, onMove, onPrint }: {
+export function Replies({ offers, today, statusOf, sentText, claude, actions, onMove, onPrint, refused, onPutBack, toAsk }: {
+  refused: string[]; onPutBack: (id: string) => void; toAsk: number
   onMove: () => void; onPrint: () => void
   offers: Offer[]; today: string; statusOf: (id: string) => Status; sentText: (id: string) => string | undefined; claude: Claude; actions: Actions
 }) {
   const [open, setOpen] = useState<string | null>(null)
-  if (!offers.some(o => statusOf(o.partnerId) !== 'suggested')) return <div><h1 className="text-4xl sm:text-5xl">No messages yet</h1><p className="mb-6 mt-3 text-xl">First ask a partner to take some food. Their answers are recorded here.</p><button className="btn big" onClick={onMove}>Go to Move food</button></div>
+  const [note, setNote] = useState('')
+  const noted: Actions = { ...actions,
+    onAnswer: (id, lines) => { setNote(answerNote(id, offers.find(o => o.partnerId === id)?.lines ?? [], lines)); actions.onAnswer(id, lines) },
+    onUndo: id => { setNote(''); actions.onUndo(id) } }
+  if (!refused.length && !offers.some(o => statusOf(o.partnerId) !== 'suggested')) return <div><h1 className="text-4xl sm:text-5xl">No messages yet</h1><p className="mb-6 mt-3 text-xl">First ask a partner to take some food. Their answers are recorded here.</p><button className="btn big" onClick={onMove}>Go to Move food</button></div>
   return (
     <div className="grid gap-10">
-      <h1 className="text-4xl sm:text-5xl">{offers.some(o => statusOf(o.partnerId) === 'sent') ? 'Who has answered?' : 'Every partner has answered'}</h1>
+      <h1 className="text-4xl sm:text-5xl">{offers.some(o => statusOf(o.partnerId) === 'sent') ? 'Who has answered?' : 'Everyone you asked has answered'}</h1>
+      {note && <p role="status" className="-mt-5 text-xl font-semibold text-[#2e7d32]">✓ {note}</p>}
       {HEAD.map(([s, title]) => {
         const group = offers.filter(o => statusOf(o.partnerId) === s)
         if (!group.length) return null
@@ -123,14 +129,19 @@ export function Replies({ offers, today, statusOf, sentText, claude, actions, on
                         <span className="block text-soft">{o.lines.map(l => `${casesWord(l.cases)} of ${inSentence(l.pallet.item)}`).join(', ')}</span></span>
                       <span className="shrink-0 font-semibold text-act underline underline-offset-4">{s === 'sent' ? '' : isOpen ? 'Close' : 'Open'}</span>
                     </button>
-                    {isOpen && <Card key={o.partnerId + s + o.lines.map(l => l.palletId + l.cases).join()} o={o} today={today} status={s} sentText={sentText(o.partnerId)} claude={claude} actions={actions} />}
+                    {isOpen && <Card key={o.partnerId + s + o.lines.map(l => l.palletId + l.cases).join()} o={o} today={today} status={s} sentText={sentText(o.partnerId)} claude={claude} actions={noted} />}
                   </li>
                 )
               })}
             </ul></section>
         )
       })}
-      <div><p className="mb-3 text-xl">The dock sheet lists the food partners said yes to.</p><button className="btn big" onClick={onPrint}>Next: print the dock sheet</button></div>
+      {refused.length > 0 && <section><h2 className="text-3xl">Said no <span className="text-soft">({refused.length})</span></h2>
+        <ul className="mt-4 border-t-2 border-ink">{refused.map(id => <li key={id} className="flex items-center justify-between gap-4 border-b border-line px-2 py-4 sm:px-4">
+          <b className="font-label text-xl">{partnerName(id)}</b><button className="link" onClick={() => { setNote(''); onPutBack(id) }}>Put back on the list</button></li>)}</ul></section>}
+      <div><p className="mb-3 text-xl">{toAsk > 0 ? `${toAsk} ${toAsk === 1 ? 'pallet still has' : 'pallets still have'} partners to ask.` : 'The dock sheet lists the food partners said yes to.'}</p>
+        <div className="flex flex-wrap gap-4">{toAsk > 0 && <button className="btn big" onClick={onMove}>Next: ask more partners</button>}
+          <button className={`${toAsk > 0 ? 'btn2' : 'btn'} big`} onClick={onPrint}>{toAsk > 0 ? 'Print the dock sheet' : 'Next: print the dock sheet'}</button></div></div>
     </div>
   )
 }
