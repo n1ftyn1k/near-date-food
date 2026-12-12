@@ -20,11 +20,18 @@ are not tech savvy, so each screen asks for one thing in plain words. Bread, fru
 ordering cycle, so today it moves by what staff know about each partner. There is no set system for it. With this, the same
 list comes out whoever is in that morning.
 
+## Who gives food to whom
+
+Stores donate → **the food bank chooses a partner** → the partner gives it to families.
+
+A partner is a local food pantry, school, church or senior home. Each one gives out food on set days, so the tool checks who is open
+before the food's last day. At a mobile market, food goes straight from the truck to families.
+
 ## What it does
 
 The tool has four numbered screens, with one clear next step on each.
 
-1. **Open lists.** Staff open the morning's files. The tool ticks off each list and says which are still missing.
+1. **Open lists.** Staff open the morning's lists. The tool ticks off each list and says which are still missing.
 2. **Move food.** It lists every pallet with three days or less left, soonest first. Food past its date is never offered. It is
    listed as waste to throw out, after a person checks the label. Pick a pallet and see up to three partners, best first, with the reasons ticked: open in time, can store
    it, can get it, and on the food bank's list of partners who take extra food.
@@ -32,6 +39,10 @@ The tool has four numbered screens, with one clear next step on each.
 3. **Answers.** Staff click yes, only some, or no. Claude can read a long reply and fill in the cases. Cases nobody took go to
    the next partner, and a line on screen says how many. Staff can change an answer later.
 4. **Print sheet.** A page to print for the dock, and a spreadsheet of the whole plan.
+
+**Why the sample says Friday:** the organisers' files are from one morning, Friday, December 11, 2026, so the sample treats that day as
+today. With real files, the tool uses the newest received date in the pallet list. If that is not the real date, it warns staff to open
+this morning's list.
 
 On the sample morning, 34 pallets (22,281 lb) must move by Monday. The tool finds 42 partners who could take
 20,333 lb. The other 1,948 lb is shown as still needing a home.

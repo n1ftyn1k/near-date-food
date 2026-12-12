@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Claude } from './claude'
 import { COLOURS, DayLabel } from './DayLabel'
-import { answerNote, casesWord, inSentence, partnerName, place, plainName, shortDate, type Offer, type Status } from './logic/offers'
+import { answerNote, casesWord, inSentence, longDate, partnerName, place, plainName, shortDate, type Offer, type Status } from './logic/offers'
 import { addDays, dayName, olderButFresher, palletLbs, RULES, waste, wholeLbs, type Data, type Line, type Match, type Pallet, type Placement, type Plan } from './logic/plan'
 import { Card, type Actions } from './Offers'
 
@@ -26,7 +26,7 @@ const pallets = (x: number) => `${x} ${x === 1 ? 'pallet' : 'pallets'}`
 
 export type DayPick = number | 'late'
 
-export function Home({ plan, data, statusOf, pick, onPick, onOpen }: { plan: Plan; data: Data; statusOf: StatusOf; pick: DayPick | null; onPick: (d: DayPick) => void; onOpen: (palletId: string) => void }) {
+export function Home({ sample, plan, data, statusOf, pick, onPick, onOpen }: { sample: boolean; plan: Plan; data: Data; statusOf: StatusOf; pick: DayPick | null; onPick: (d: DayPick) => void; onOpen: (palletId: string) => void }) {
   const days = [...new Set(plan.urgent.map(u => u.pallet.daysLeft!))]
   const on = (d: number) => plan.urgent.filter(u => u.pallet.daysLeft === d)
   const todo = (d: number) => on(d).filter(u => !progress(u, statusOf).done).length
@@ -44,7 +44,7 @@ export function Home({ plan, data, statusOf, pick, onPick, onOpen }: { plan: Pla
   return (
     <div>
       <h1 className="max-w-4xl text-4xl sm:text-6xl">{firstOpen === undefined ? (plan.urgent.length ? 'Every pallet has a home' : `No pallet has ${RULES.urgentDays} days or less left`) : `${pallets(todo(firstOpen))} must go out ${by(firstOpen)}`}</h1>
-      <p className="mt-3 max-w-3xl text-xl">{firstOpen === undefined ? 'Print the dock sheet, and check again tomorrow morning.' : 'Pick a day, then pick a pallet. We show you who can take it.'}</p>
+      <p className="mt-3 max-w-3xl text-xl">{sample && <>In this sample, today is <b>{longDate(data.today)}</b>. </>}{firstOpen === undefined ? 'Print the dock sheet, and check again tomorrow morning.' : 'Pick a day, then pick a pallet. We show you who can take it.'}</p>
       <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-5">
         {days.map(d => tile(d, COLOURS[dayName(addDays(data.today, d))], d === 0 ? 'Today' : dayName(addDays(data.today, d)).slice(0, 3), pallets(on(d).length), todo(d) === 0 ? '✓ All done' : on(d).length > todo(d) ? `${on(d).length - todo(d)} done` : ''))}
         {plan.checkFirst.length > 0 && tile('late', 'border-4 border-bad bg-white text-bad', 'Too late', pallets(plan.checkFirst.length), 'Check, then throw out')}
@@ -117,7 +117,7 @@ function Why({ m, today }: { m: Match; today: string }) {
   const [, store, travel, sameDay] = m.reasons
   const ok = (good: boolean, text: string) => <li key={text} className="flex gap-2"><span aria-hidden="true" className={`font-bold ${good ? 'text-[#2e7d32]' : 'text-bad'}`}>{good ? '✓' : '!'}</span>{text}</li>
   return <ul className="mt-2 grid gap-x-8 gap-y-1 text-xl sm:grid-cols-2">
-    {ok(true, `Hands out food ${m.dist.date === today ? 'today' : dayName(m.dist.date)}, to about ${m.dist.households} households`)}
+    {ok(true, `Hands out food to families ${m.dist.date === today ? 'today' : dayName(m.dist.date)}, about ${m.dist.households} households`)}
     {ok(true, store)}{ok(!m.needsTruck, travel)}{m.partner.extra ? ok(true, 'On your extra-food list') : ok(m.partner.sameDay === 'yes', sameDay)}
   </ul>
 }
@@ -183,7 +183,7 @@ export function Food({ u, plan, data, offers, statusOf, sentText, claude, action
             {status === 'suggested' && !writing && <>
               <p className="mt-1 text-xl">{match.partner.type} in {match.partner.town}. Why them:</p>
               <Why m={match} today={data.today} />
-              {also.length > 0 && <p className="mt-4 text-xl">The message also offers them <b>{also.map(x => `${casesWord(x.cases)} of ${inSentence(x.pallet.item)}`).join(' and ')}</b>.</p>}
+              {also.length > 0 && <p className="mt-4 text-xl">The message also offers them food from other pallets: <b>{also.map(x => `${casesWord(x.cases)} of ${inSentence(x.pallet.item)}`).join(', ')}</b>.</p>}
               <div className="mb-6 mt-3 flex flex-wrap items-center gap-x-8 gap-y-3">
                 <button className="btn big" onClick={() => { setWriting(true); setSaved(''); requestAnimationFrame(() => card.current?.focus()) }}>Show me the message</button>
                 <button className="link text-xl" onClick={() => { onSkip(line.partnerId); goTo(null) }}>Skip this partner today</button></div></>}
@@ -226,7 +226,7 @@ export function Waste({ plan, data }: { plan: Plan; data: Data }) {
         <span><b>{plainName(p.item)}</b>, {n(wholeLbs(p))} lb{promised(p)}</span><span>Where: <b><span className="whitespace-nowrap">{place(p.location)}</span></b>. {date}: <b>{shortDate(addDays(data.today, p.daysLeft!))}</b></span></li>)}</ul></div>)
   return (
     <section className="mt-12 border-4 border-bad">
-      <div className="border-b-4 border-bad px-5 py-4"><h2 className="text-3xl">Too late: {n(plan.checkFirst.reduce((s, p) => s + wholeLbs(p), 0))} lb is past its date</h2><p>This tool never offers this food to a partner.</p></div>
+      <div className="border-b-4 border-bad px-5 py-4"><h2 className="text-3xl">Too late: {n(plan.checkFirst.reduce((s, p) => s + wholeLbs(p), 0))} lb is past its date or estimated date</h2><p>This tool never offers this food to a partner.</p></div>
       {part(`Throw out ${pallets(w.takeOut.length)}`, 'The date on the label has passed. Check the label before you throw anything out.', 'Label date', w.takeOut)}
       {part(`Look at ${pallets(w.lookFirst.length)} and decide`, 'There is no date on the label, and the estimated date has passed. A person must look at the food and decide.', 'Estimated date', w.lookFirst)}
     </section>

@@ -15,6 +15,9 @@ const EXTRAS: [FileKind, string, string][] = [
 ]
 const COUNTED: Partial<Record<FileKind, string>> = { pallets: 'pallets', partners: 'partners', extra: 'partners' }
 
+/** The date on this computer, to catch a list from another day. */
+const realDay = () => { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(x => String(x).padStart(2, '0')).join('-') }
+
 /** Step 1. Nothing else can happen until the three lists are in, so this screen asks for only that. */
 export function Start({ files, today, isSample, errors, problems, ready, onFiles, onSample, onDay, onNext, children }: {
   files: Files; today: string; isSample: boolean; errors: string[]; problems: string[]; ready: boolean
@@ -39,8 +42,9 @@ export function Start({ files, today, isSample, errors, problems, ready, onFiles
   return (
     <div onDragOver={e => { e.preventDefault(); setOver(true) }} onDragLeave={() => setOver(false)} onDrop={e => { e.preventDefault(); setOver(false); onFiles([...e.dataTransfer.files]) }}>
       <h1 className="max-w-4xl text-4xl sm:text-6xl">{ready ? 'Your lists are open' : some ? `${missing.length} more ${missing.length === 1 ? 'list' : 'lists'} to go` : "Start here: open this morning's lists"}</h1>
-      <p className="mt-3 max-w-3xl text-xl">{ready ? <>The tool is using <b>{longDate(today)}</b> as today.{isSample && ' These are sample lists. Everything in them is invented.'}</> : 'Pick the three lists below from this computer. You can pick them all at once.'}</p>
+      <p className="mt-3 max-w-3xl text-xl">{ready ? isSample ? <>These are sample lists from the morning of <b>{longDate(today)}</b>, so the tool treats that day as today. Everything in them is invented.</> : <>The tool is using <b>{longDate(today)}</b> as today.</> : 'Pick the three lists below from this computer. You can pick them all at once.'}</p>
 
+      {ready && !isSample && today !== realDay() && <p role="alert" className="mt-6 max-w-3xl border-l-4 border-bad pl-4 text-xl font-semibold text-bad">Check this list. It looks like it is from {longDate(today)}, but today is {longDate(realDay())}. Open this morning's list, so no food is offered too late. If this is this morning's list, open "The date is wrong" below and set the day.</p>}
       {errors.length > 0 && <ul role="alert" className="mt-6 max-w-3xl border-l-4 border-bad pl-4 text-xl font-semibold text-bad">{errors.slice(0, 5).map(e => <li key={e}>{e}</li>)}{errors.length > 5 && <li>And {errors.length - 5} more.</li>}</ul>}
 
       <div className={`mt-8 flex flex-wrap items-center gap-x-5 gap-y-4 rounded-md ${over ? 'outline-4 outline-offset-8 outline-act' : ''}`}>
@@ -55,7 +59,7 @@ export function Start({ files, today, isSample, errors, problems, ready, onFiles
         <details className="border-b border-line py-2"><summary className="link flex items-center text-xl">My list is an Excel file, or will not open</summary><p className="pb-3">The lists must be saved as "CSV" files. Open yours in Excel. Click File, then Save As. Under the file name, pick "CSV (Comma delimited)", and save. Then choose the new file here.</p>
           <p className="pb-3">Still not opening? A column may be missing. Show this to whoever makes your lists:</p>
           <ul className="grid gap-2 pb-3 text-base text-soft">{[...LISTS, ...EXTRAS].map(([k, name]) => <li key={k} className="break-words"><b>{name}:</b> {requiredColumns[k].join(', ')}</li>)}</ul></details>
-        {files.pallets && <details className="border-b border-line py-2"><summary className="link flex items-center text-xl">The date is wrong</summary><label className="flex flex-wrap items-center gap-3 pb-3">Use this date as today <input className="field" type="date" value={today} onChange={e => onDay(e.target.value)} /></label></details>}
+        {files.pallets && <details className="border-b border-line py-2"><summary className="link flex items-center text-xl">The date is wrong</summary><label className="flex flex-wrap items-center gap-3 pb-3">What day was this pallet list made? <input className="field" type="date" value={today} onChange={e => onDay(e.target.value)} /></label></details>}
         <details className="border-b border-line py-2"><summary className="link flex items-center text-xl">How does it choose partners?</summary>
           <p>The tool follows these rules. Food bank staff have not confirmed them yet.</p>
           <ul className="mt-1 max-w-3xl list-disc pb-3 pl-5">

@@ -38,7 +38,7 @@ export default function App() {
   const [foodId, setFoodId] = useState<string | null>(null)
   const [day, setDay] = useState<DayPick | null>(null)
   const claude = useClaude()
-  const key = `near-date|${today}|${files.pallets?.name}|${files.pallets?.rows.length}`
+  const key = `near-date|${isSample ? 'sample|' : ''}${today}|${files.pallets?.name}|${files.pallets?.rows.length}`
   const [saved, setSaved] = useState(() => ({ key, d: load(key) }))
   const decisions = saved.key === key ? saved.d : load(key)
   const decide = (d: Decisions) => { setSaved({ key, d }); try { localStorage.setItem(key, JSON.stringify(d)) } catch { /* still works, only not remembered */ } }
@@ -105,7 +105,7 @@ export default function App() {
     <div className="mx-auto max-w-6xl px-4 pb-20 sm:px-8">
       <header className="flex items-center justify-between gap-4 pt-4 print:hidden">
         <p className="font-label text-xl font-bold">Morning List</p>
-        {plan && <p className="text-right text-base">{shortDate(today)}{isSample && <span className="ml-3 rounded-sm bg-hold px-2 py-0.5 font-semibold">Sample data</span>}</p>}
+        {plan && <p className="text-right text-base">{isSample ? <span className="rounded-sm bg-hold px-2 py-0.5 font-semibold">Sample data from {shortDate(today)}</span> : shortDate(today)}</p>}
       </header>
       <nav aria-label="Steps" className="mb-5 mt-1 border-b-2 border-ink print:hidden sm:mb-5">
         <ol className="grid grid-cols-4 sm:flex sm:gap-10">{tabs.map(([id, name], i) => {
@@ -122,7 +122,7 @@ export default function App() {
           {skipped.length > 0 && (tab === 'list' || tab === 'replies') && <p className="mb-6">Skipped today: {skipped.map(id => <button key={id} className="link mr-4" onClick={() => putBack(id)}>Put back {partnerName(id)}</button>)}</p>}
           {tab === 'list' && (food
             ? <Food key={food.pallet.id} u={food} plan={plan} data={data} offers={offers} statusOf={statusOf} sentText={id => decisions.offers[id]?.text} claude={claude} actions={actions} refused={refused} onPutBack={putBack} onSkip={skip} onOpen={setFoodId} onBack={() => goTo('list')} />
-            : <Home plan={plan} data={data} statusOf={statusOf} pick={day} onPick={setDay} onOpen={setFoodId} />)}
+            : <Home sample={isSample} plan={plan} data={data} statusOf={statusOf} pick={day} onPick={setDay} onOpen={setFoodId} />)}
           {tab === 'replies' && <Replies offers={offers} today={today} statusOf={statusOf} sentText={id => decisions.offers[id]?.text} claude={claude} actions={actions} onMove={() => goTo('list')} onPrint={() => goTo('sheet')} refused={refused} onPutBack={putBack} toAsk={plan.urgent.filter(u => u.lines.some(l => statusOf(l.partnerId) === 'suggested')).length} />}
           {tab === 'sheet' && <Sheet plan={plan} offers={offers} today={today} statusOf={statusOf} sample={isSample} />}
         </>}

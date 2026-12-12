@@ -25,6 +25,9 @@ Then step 1 "Open lists" was added, the four steps were numbered, and a separate
 page when an earlier answer was changed after others took the cases. Fixed, with a test. Each answer now says what it did.
 The explainer is now one page: the problem, what changed, the four screens, the logic on one pallet, and both pictures.
 
+**Final review by Fable, 1:15 PM:** nothing broken, every headline number recomputed and correct. Its fixes are in. The sample now says
+everywhere that its day is Friday, December 11, and the tool warns when a pallet list is from another day.
+
 **Not checked:** no one from operations has tried it yet, and the download buttons inside the published Claude page.
 
 **Next, in order**
