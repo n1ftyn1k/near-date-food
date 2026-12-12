@@ -1,6 +1,6 @@
 # Near-date food: the morning list
 
-- **Team:** Still Good
+- **Team:** Morning List
 - **Problem:** Near-date food
 - **Built at:** Houston Claude Code Impact Lab, December 12, 2026
 
@@ -32,7 +32,36 @@ On the sample morning, 34 pallets (22,281 lb) must move by Monday. The tool find
 
 ### One morning, step by step
 
-![Staff download files, the tool lists food and finds partners, Claude writes the offer, staff approve and send, the partner answers, and the dock gets a paper sheet](docs/workflow.svg)
+![Eleven numbered steps across four columns: office staff, the web page, Claude, and the partner and dock](docs/workflow.svg)
+
+Email stays outside the tool. Staff send each offer from their own email and paste the reply back in.
+
+### How it picks partners
+
+A partner is on the list only if all of these are true. The facts come from the partner list and the distribution calendar.
+
+- They have not said no to same-day offers.
+- They hand out food before the food's last day. For today, doors open at 10:00 AM or later.
+- They can store it: a freezer for frozen, a cooler for chilled, dry space for dry. Mobile markets need no storage.
+
+Then points put them in order. Equal points: most households first.
+
+| Reason | Points |
+|---|---|
+| Takes same-day offers | 3 (1 if "call first", 0 if not known) |
+| Our truck already goes there / they collect / neither | 2 / 1 / minus 2 |
+| Hands out food today | 1 |
+
+The points and limits are our guesses until food bank staff confirm them.
+
+### Questions people ask
+
+- **Is there a database?** No. The files are opened fresh each morning. Decisions are saved only in that browser on that computer.
+- **Is there an API or a server?** No. It is one web page. Claude is reached through the user's own Claude sign-in, so there is no
+  API key.
+- **Does it read Excel?** CSV only. Excel can save a sheet as CSV.
+- **What happens to past-date food?** The tool lists it and stops. Staff inspect it by hand and decide.
+- **Does it work without Claude?** Yes. It uses a standard message, and staff type in the cases themselves.
 
 ## What it means for you
 
