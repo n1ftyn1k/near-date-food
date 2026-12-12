@@ -83,7 +83,9 @@ Rewrite the message below in ${language}. Rules:
 - Use only the facts in the message. Do not add food, dates, promises, safety claims, prices or contact details.
 - Keep every number, date and time exactly as written, as digits with AM/PM. Do not add totals.
 - Keep the food names as they are, or translate them plainly.
-- Keep one line for each item. Warm, plain, under 130 words. End by asking for YES, NO or how many cases.
+- Sound like a kind person writing to a neighbor they know, not a form. Put every sentence except the item lines in your own words.
+- Start with a warm greeting. Thank them for feeding families. Make it easy to say no.
+- Keep one line for each item. Plain words, under 130 words. End by asking for YES, NO or how many cases.
 - Reply with only the message text, no heading and no markdown.
 
 <message>

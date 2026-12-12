@@ -23,7 +23,7 @@ export function Sheet({ plan, offers, today, statusOf, sample }: { plan: Plan; o
     <div>
       <div className="flex flex-wrap items-center gap-x-8 gap-y-3 print:hidden">
         <button className="btn big" onClick={print}>{insideClaude() ? 'Download the sheet to print' : 'Print the dock sheet'}</button>
-        <button className="link text-xl" onClick={async () => setNote(await saveFile(`near-date-plan-${today}.csv`, '﻿' + planCsv(plan, today, statusOf), 'text/csv'))}>Download the full list as a spreadsheet</button>
+        <button className="link text-xl" onClick={async () => setNote(await saveFile(`near-date-plan-${today}.csv`, '﻿' + planCsv(plan, today, statusOf), 'text/csv') || 'Saved. Look in your Downloads folder.')}>Download the full list as a spreadsheet</button>
       </div>
       {note && <p role="status" className="mt-2 font-semibold print:hidden">{note}</p>}
       <div ref={paper} className="mt-8 print:mt-0">
