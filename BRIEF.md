@@ -6,6 +6,8 @@ Status: **near-date food** chosen; first version works end to end on sample data
 **Links (private to the user until they share them)**
 - Tool: https://claude.ai/artifact/JdwKu8S8ZkyqUGWokZx4eA (built from `app/`, file `app/dist/index.html`)
 - Explainer: https://claude.ai/artifact/EDaQ8QTrEWtB9kqFProEHN (from `docs/explainer.html`)
+- Food bank conversation: https://claude.ai/artifact/HE7eE1b52r5f52NcGUKg39 (from `docs/food-bank-conversation.html`). The user taps
+  in staff answers, copies them and pastes them into the chat. Record them under "Answers from staff".
 
 **Done:** ranking, matching, offers, reply reading, warehouse sheet, spreadsheet, opening your own files. 27 tests pass.
 Checked in a browser at 1280 and 390 px.
