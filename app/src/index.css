@@ -37,6 +37,8 @@ h1, h2, h3 { font-family: var(--font-label); font-weight: 700; line-height: 1.12
 table.sheet { border-collapse: collapse; width: 100%; }
 table.sheet th, table.sheet td { text-align: left; vertical-align: top; padding: 8px 10px 8px 0; border-bottom: 1px solid var(--color-line); }
 .tick { display: inline-block; width: 20px; height: 20px; border: 2px solid currentColor; }
+/* The boxes are for a pen, so they show on paper and not on screen, where they look clickable. */
+@media screen { table.sheet th:first-child, table.sheet td:first-child { display: none; } }
 rect.case { transition: fill .5s; }
 @media (prefers-reduced-motion: reduce) { rect.case { transition: none; } }
 @media print { @page { margin: 12mm } body { font-size: 12pt } table.sheet tr { break-inside: avoid } }

@@ -121,10 +121,10 @@ export default function App() {
         {data && plan && <>
           {skipped.length > 0 && (tab === 'list' || tab === 'replies') && <p className="mb-6">Skipped today: {skipped.map(id => <button key={id} className="link mr-4" onClick={() => putBack(id)}>Put back {partnerName(id)}</button>)}</p>}
           {tab === 'list' && (food
-            ? <Food key={food.pallet.id} u={food} plan={plan} data={data} offers={offers} statusOf={statusOf} sentText={id => decisions.offers[id]?.text} claude={claude} actions={actions} refused={refused} onPutBack={putBack} onSkip={skip} onOpen={setFoodId} onBack={() => goTo('list')} />
-            : <Home sample={isSample} plan={plan} data={data} statusOf={statusOf} pick={day} onPick={setDay} onOpen={setFoodId} />)}
+            ? <Food key={food.pallet.id} u={food} plan={plan} data={data} offers={offers} statusOf={statusOf} sentText={id => decisions.offers[id]?.text} claude={claude} actions={actions} refused={refused} onPutBack={putBack} onSkip={skip} onOpen={setFoodId} onBack={() => goTo('list')} onPrint={() => goTo('sheet')} />
+            : <Home sample={isSample} plan={plan} data={data} statusOf={statusOf} pick={day} onPick={setDay} onOpen={setFoodId} onPrint={() => goTo('sheet')} />)}
           {tab === 'replies' && <Replies offers={offers} today={today} statusOf={statusOf} sentText={id => decisions.offers[id]?.text} claude={claude} actions={actions} onMove={() => goTo('list')} onPrint={() => goTo('sheet')} refused={refused} onPutBack={putBack} toAsk={plan.urgent.filter(u => u.lines.some(l => statusOf(l.partnerId) === 'suggested')).length} />}
-          {tab === 'sheet' && <Sheet plan={plan} offers={offers} today={today} statusOf={statusOf} sample={isSample} />}
+          {tab === 'sheet' && <Sheet plan={plan} offers={offers} today={today} statusOf={statusOf} sample={isSample} onMove={() => goTo('list')} />}
         </>}
       </main>
     </div>

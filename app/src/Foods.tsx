@@ -26,7 +26,7 @@ const pallets = (x: number) => `${x} ${x === 1 ? 'pallet' : 'pallets'}`
 
 export type DayPick = number | 'late'
 
-export function Home({ sample, plan, data, statusOf, pick, onPick, onOpen }: { sample: boolean; plan: Plan; data: Data; statusOf: StatusOf; pick: DayPick | null; onPick: (d: DayPick) => void; onOpen: (palletId: string) => void }) {
+export function Home({ sample, plan, data, statusOf, pick, onPick, onOpen, onPrint }: { onPrint: () => void; sample: boolean; plan: Plan; data: Data; statusOf: StatusOf; pick: DayPick | null; onPick: (d: DayPick) => void; onOpen: (palletId: string) => void }) {
   const days = [...new Set(plan.urgent.map(u => u.pallet.daysLeft!))]
   const on = (d: number) => plan.urgent.filter(u => u.pallet.daysLeft === d)
   const todo = (d: number) => on(d).filter(u => !progress(u, statusOf).done).length
@@ -49,6 +49,7 @@ export function Home({ sample, plan, data, statusOf, pick, onPick, onOpen }: { s
         {days.map(d => tile(d, COLOURS[dayName(addDays(data.today, d))], d === 0 ? 'Today' : dayName(addDays(data.today, d)).slice(0, 3), pallets(on(d).length), todo(d) === 0 ? '✓ All done' : on(d).length > todo(d) ? `${on(d).length - todo(d)} done` : ''))}
         {plan.checkFirst.length > 0 && tile('late', 'border-4 border-bad bg-white text-bad', 'Too late', pallets(plan.checkFirst.length), 'Check, then throw out')}
       </div>
+      {plan.urgent.some(u => progress(u, statusOf).yes > 0) && <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3"><button className={firstOpen === undefined ? 'btn big' : 'btn2 big'} onClick={onPrint}>Go to the print sheet</button>{firstOpen !== undefined && <span className="text-xl">You can print at any time. Only food with a yes is on the sheet.</span>}</div>}
       {chosen === 'late' ? <Waste plan={plan} data={data} /> : on(chosen).length > 0 && (
         <section className="mt-12" aria-live="polite">
           <h2 className="text-3xl">Must go out {by(chosen)}</h2>
@@ -122,7 +123,8 @@ function Why({ m, today }: { m: Match; today: string }) {
   </ul>
 }
 
-export function Food({ u, plan, data, offers, statusOf, sentText, claude, actions, refused, onPutBack, onSkip, onOpen, onBack }: {
+export function Food({ u, plan, data, offers, statusOf, sentText, claude, actions, refused, onPutBack, onSkip, onOpen, onBack, onPrint }: {
+  onPrint: () => void
   refused: string[]; onPutBack: (id: string) => void
   u: Placement; plan: Plan; data: Data; offers: Offer[]; statusOf: StatusOf; sentText: (id: string) => string | undefined
   claude: Claude; actions: Actions; onSkip: (id: string) => void; onOpen: (palletId: string) => void; onBack: () => void
@@ -158,7 +160,8 @@ export function Food({ u, plan, data, offers, statusOf, sentText, claude, action
   }
   const NextFood = () => <div className="flex flex-wrap gap-4">
     {nextFood && <button className="btn big" onClick={() => onOpen(nextFood.pallet.id)}>Next pallet: {plainName(nextFood.pallet.item)}</button>}
-    <button className={`${nextFood ? 'btn2' : 'btn'} big`} onClick={onBack}>See all pallets</button></div>
+    <button className={`${nextFood ? 'btn2' : 'btn'} big`} onClick={onBack}>Pick another pallet</button>
+    <button className="btn2 big" onClick={onPrint}>Go to the print sheet</button></div>
 
   return (
     <div>
@@ -194,7 +197,7 @@ export function Food({ u, plan, data, offers, statusOf, sentText, claude, action
       ) : (
         <section className="mt-6 rounded-md border-4 border-ink px-4 py-6 sm:px-8">
           <h2 ref={card} tabIndex={-1} className="text-3xl outline-none sm:text-4xl">{u.lines.length ? (u.unplacedCases ? `${casesWord(u.unplacedCases)} still ${u.unplacedCases === 1 ? 'needs' : 'need'} a partner` : progress(u, statusOf).done ? 'This pallet has a home' : 'You have asked everyone for this pallet') : u.matches.length ? 'No partner is suggested for this pallet' : 'No partner can take it in time'}</h2>
-          <p className="mb-5 mt-2 text-xl">{u.unplacedCases === 0 ? 'Go to the next pallet.' : u.lines.length ? (spare.length ? 'You have asked the best partners. Call one from the list below about the rest.' : 'No other partner can take the rest in time. Staff need to decide where it goes.') : u.matches.length ? 'The partners who could take it are already offered other food. Call one from the list below and ask if they can take more.' : 'Staff need to decide where it goes.'}</p>
+          <p className="mb-5 mt-2 text-xl">{u.unplacedCases === 0 ? 'Go to the next pallet, pick another one, or print the sheet for the dock now.' : u.lines.length ? (spare.length ? 'You have asked the best partners. Call one from the list below about the rest.' : 'No other partner can take the rest in time. Staff need to decide where it goes.') : u.matches.length ? 'The partners who could take it are already offered other food. Call one from the list below and ask if they can take more.' : 'Staff need to decide where it goes.'}</p>
           <NextFood />
         </section>
       )}

@@ -149,5 +149,6 @@ export function planCsv(plan: Plan, today: string, statusOf: (partnerId: string)
     ...(u.unplacedCases > 0 ? [{ ...base(u.pallet), cases: u.unplacedCases, lbs: Math.round(u.unplacedCases * u.pallet.lbPerCase), partner_id: '', status: 'No partner found', why: 'Staff to place' }] : []),
   ])
   const held = plan.checkFirst.map(p => ({ ...base(p), cases: p.cases, lbs: Math.round(p.cases * p.lbPerCase), partner_id: '', status: p.dateFrom === 'label' ? 'Past label date, throw out' : 'Look first', why: (p.dateFrom === 'label' ? 'Past the date on the label' : 'No label date, past the estimated date') + (p.promised ? `; ${casesWord(p.promised)} promised to an order` : '') }))
-  return Papa.unparse([...rows, ...held])
+  const HEAD: [keyof (typeof rows)[number], string][] = [['item', 'Food'], ['location', 'Location'], ['use_by', 'Last day'], ['days_left', 'Days left'], ['cases', 'Cases'], ['lbs', 'Pounds'], ['partner_id', 'Partner'], ['status', 'Status'], ['why', 'Why'], ['storage', 'Storage'], ['pallet_id', 'Pallet number'], ['date_from', 'Date comes from']]
+  return Papa.unparse({ fields: HEAD.map(h => h[1]), data: [...rows, ...held].map(r => HEAD.map(h => r[h[0]])) })
 }
