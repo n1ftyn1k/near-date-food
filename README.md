@@ -29,8 +29,8 @@ The tool has four numbered screens, with one clear next step on each.
    listed as waste to throw out, after a person checks the label. Pick a pallet and see up to three partners, best first, with the reasons ticked: open in time, can store
    it, can get it, and on the food bank's list of partners who take extra food.
    Each partner gets one message, ready to copy. Claude can make it friendlier or write it in Spanish.
-3. **Answers.** Staff click yes, only some, or no. Claude can read a long reply and fill in the cases. If a partner says no,
-   the food goes to the next partner.
+3. **Answers.** Staff click yes, only some, or no. Claude can read a long reply and fill in the cases. Cases nobody took go to
+   the next partner, and a line on screen says how many. Staff can change an answer later.
 4. **Print sheet.** A page to print for the dock, and a spreadsheet of the whole plan.
 
 On the sample morning, 34 pallets (22,281 lb) must move by Monday. The tool finds 42 partners who could take
@@ -61,6 +61,26 @@ Then points put them in order. Equal points: most households first.
 
 The food bank told us they are making the extra-food list now. Our version of it is invented. If the list says how many pounds a
 partner can take, the tool uses that. If not, it guesses 10 lb per household. The points are our guesses too.
+
+### One pallet, worked through
+
+36 free cases of deli meals on the sample Friday. They need a cooler, and Friday is their last day.
+
+1. **Yes-or-no checks:** 95 partners on the list. 82 have not said no to same-day offers. 20 of those hand out food today from
+   10:00 AM on. 12 of those have a cooler, or hand it out at a mobile market.
+2. **Points put the 12 in order:**
+
+| Partner | Extra-food list | Same-day offers | Getting there | Open today | Points |
+|---|---|---|---|---|---|
+| 067 | 4 | 3 | 1 | 1 | **9** |
+| 040 | 4 | 3 | 1 | 1 | **9** |
+| 049 | 4 | 3 | -2 | 1 | **6** |
+| 053 | 0 | 3 | 1 | 1 | **5** |
+
+3. **Cases:** a case weighs about 19.4 lb. Partner 067 can use 300 lb, so 15 cases. Partner 040 can use 400 lb, so 20. Partner 049
+   is offered the last one. The pounds come from our invented extra-food list.
+4. **Answers:** 067 says yes to 15. 040 takes only 12, so the offer to 049 grows from 1 case to 9. 049 says no, so the tool suggests
+   053 for the same 9.
 
 ### Questions people ask
 
@@ -107,7 +127,7 @@ by someone signed in to Claude.
 
 - Reading the CSV files, ranking the pallets, matching partners, and every number on screen.
 - Claude's rewrites in English and Spanish, and reading a partner's reply, in the artifact version.
-- The copy, yes, only some and no steps, the dock sheet and the spreadsheet.
+- The copy, yes, only some and no steps, changing an answer, the dock sheet and the spreadsheet.
 
 **Faked, missing or guessed:**
 

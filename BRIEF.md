@@ -2,14 +2,14 @@
 
 Status: **near-date food** chosen; first version works end to end on sample data.
 
-## Where we are (saved 11:50 AM, 12 December)
+## Where we are (saved 1:00 PM, 12 December)
 **Links (private to the user until they share them)**
 - Tool: https://claude.ai/artifact/JdwKu8S8ZkyqUGWokZx4eA (built from `app/`, file `app/dist/index.html`)
 - Explainer: https://claude.ai/artifact/EDaQ8QTrEWtB9kqFProEHN (from `docs/explainer.html`)
 - Food bank conversation: https://claude.ai/artifact/HE7eE1b52r5f52NcGUKg39 (from `docs/food-bank-conversation.html`). The user taps
   in staff answers, copies them and pastes them into the chat. Record them under "Answers from staff".
 
-**Done:** ranking, matching, one screen per food with its top partners, extra-food list, waste list, reply reading, dock sheet, spreadsheet, opening your own files. 31 tests pass.
+**Done:** ranking, matching, one screen per food with its top partners, extra-food list, waste list, reply reading, dock sheet, spreadsheet, opening your own files. 35 tests pass.
 Checked in a browser at 1280 and 390 px.
 
 **Checked with real Claude** in the user's Chrome, about 10:50: English rewrite, Spanish rewrite, and reading a partial reply
@@ -20,6 +20,10 @@ Checked in a browser at 1280 and 390 px.
 **Redesigned at noon for operations staff:** day tiles, one partner and one main button at a time, a pallet drawing that turns green,
 "Next food" at the end. Checked on laptop, phone and keyboard only.
 Then step 1 "Open lists" was added, the four steps were numbered, and a separate Fable review led to one blue "next" button per screen. Counts now say "pallets", not "foods": Saturday has 8 pallets but 5 different foods.
+
+**Tested live at 12:45** in the user's Chrome: a yes, a partial reply read by Claude ("a dozen" became 12 of 20), and a no. This found a blank
+page when an earlier answer was changed after others took the cases. Fixed, with a test. Each answer now says what it did.
+The explainer is now one page: the problem, what changed, the four screens, the logic on one pallet, and both pictures.
 
 **Not checked:** no one from operations has tried it yet, and the download buttons inside the published Claude page.
 
@@ -102,7 +106,7 @@ The warehouse lead gets a printed sheet. The partner gets an ordinary text or em
 1. **Open the morning exports.** Pallets, partners, distribution calendar, and today's delivery sheet if there is one.
 2. **See what must move,** nearest date first. Food already past its date is held apart for a staff food safety check
    and is never offered.
-3. **See who could take it and why:** they hand out food in time, can store it, and a truck is going or they collect.
+3. **See who could take it and why:** they hand out food in time, can store it, and a truck is going or they pick up.
    Staff can drop any partner.
 4. **Approve the offers.** One message per partner. Claude drafts it and can read the reply. A person copies and sends
    it. A "no" moves the food to the next partner.
