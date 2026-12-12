@@ -8,7 +8,7 @@ import { Card, type Actions } from './Offers'
 const n = (x: number) => Math.round(x).toLocaleString('en-US')
 type StatusOf = (id: string) => Status
 
-/** Where one food stands, in a few words. */
+/** Where one pallet stands, in a few words. */
 export function progress(u: Placement, statusOf: StatusOf): { text: string; done: boolean } {
   const count = (s: Status) => u.lines.filter(l => statusOf(l.partnerId) === s)
   const yes = count('accepted').reduce((s, l) => s + l.cases, 0)
@@ -20,7 +20,7 @@ export function progress(u: Placement, statusOf: StatusOf): { text: string; done
   return { text: yes ? `${left} left to place` : 'See partners', done: false }
 }
 const others = (u: Placement) => u.matches.filter(m => !u.lines.some(l => l.partnerId === m.partner.id))
-const foods = (x: number) => `${x} ${x === 1 ? 'food' : 'foods'}`
+const pallets = (x: number) => `${x} ${x === 1 ? 'pallet' : 'pallets'}`
 
 export type DayPick = number | 'late'
 
@@ -41,16 +41,16 @@ export function Home({ plan, data, statusOf, pick, onPick, onOpen }: { plan: Pla
     </button>)
   return (
     <div>
-      <h1 className="max-w-4xl text-4xl sm:text-6xl">{firstOpen === undefined ? (plan.urgent.length ? 'Every food has a home' : `Nothing has ${RULES.urgentDays} days or less left`) : `${foods(todo(firstOpen))} must go out ${by(firstOpen)}`}</h1>
-      <p className="mt-3 max-w-3xl text-xl">{firstOpen === undefined ? 'Print the dock sheet, and check again tomorrow morning.' : 'Pick a day, then pick a food. We show you who can take it.'}</p>
+      <h1 className="max-w-4xl text-4xl sm:text-6xl">{firstOpen === undefined ? (plan.urgent.length ? 'Every pallet has a home' : `Nothing has ${RULES.urgentDays} days or less left`) : `${pallets(todo(firstOpen))} must go out ${by(firstOpen)}`}</h1>
+      <p className="mt-3 max-w-3xl text-xl">{firstOpen === undefined ? 'Print the dock sheet, and check again tomorrow morning.' : 'Pick a day, then pick a pallet. We show you who can take it.'}</p>
       <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-5">
-        {days.map(d => tile(d, COLOURS[dayName(addDays(data.today, d))], d === 0 ? 'Today' : dayName(addDays(data.today, d)).slice(0, 3), foods(on(d).length), todo(d) === 0 ? '✓ All done' : on(d).length > todo(d) ? `${on(d).length - todo(d)} done` : ''))}
-        {plan.checkFirst.length > 0 && tile('late', 'border-4 border-bad bg-white text-bad', 'Too late', `${plan.checkFirst.length} pallets`, 'Check, then throw out')}
+        {days.map(d => tile(d, COLOURS[dayName(addDays(data.today, d))], d === 0 ? 'Today' : dayName(addDays(data.today, d)).slice(0, 3), pallets(on(d).length), todo(d) === 0 ? '✓ All done' : on(d).length > todo(d) ? `${on(d).length - todo(d)} done` : ''))}
+        {plan.checkFirst.length > 0 && tile('late', 'border-4 border-bad bg-white text-bad', 'Too late', pallets(plan.checkFirst.length), 'Check, then throw out')}
       </div>
       {chosen === 'late' ? <Waste plan={plan} data={data} /> : on(chosen).length > 0 && (
         <section className="mt-12" aria-live="polite">
           <h2 className="text-3xl">Must go out {by(chosen)}</h2>
-          {lastOpen && lastOpen < date && <p className="mt-1 text-xl">No partner is open on {dayName(date)}, so move this food {lastOpen === data.today ? 'today' : `by ${dayName(lastOpen)}`}.</p>}
+          {lastOpen && lastOpen < date && <p className="mt-1 text-xl">No partner is open on {dayName(date)}, so move these {lastOpen === data.today ? 'today' : `by ${dayName(lastOpen)}`}.</p>}
           <ul className="mt-4 border-t-2 border-ink">
             {on(chosen).map(u => {
               const p = progress(u, statusOf)
@@ -58,7 +58,7 @@ export function Home({ plan, data, statusOf, pick, onPick, onOpen }: { plan: Pla
               return (
                 <li key={u.pallet.id} className="border-b border-line">
                   <button className="group flex w-full cursor-pointer flex-wrap items-center gap-x-6 gap-y-3 px-2 py-5 text-left hover:bg-panel sm:flex-nowrap sm:px-4" onClick={() => onOpen(u.pallet.id)}>
-                    <span className="grow basis-60"><b className="font-label text-2xl leading-tight sm:text-3xl">{plainName(u.pallet.item)}</b><span className="block text-xl">{casesWord(u.pallet.freeCases)}, {n(palletLbs(u.pallet))} lb</span></span>
+                    <span className="grow basis-60"><b className="font-label text-2xl leading-tight sm:text-3xl">{plainName(u.pallet.item)}</b><span className="block text-xl">{casesWord(u.pallet.freeCases)}, {n(palletLbs(u.pallet))} lb, at {u.pallet.location}</span></span>
                     {p.text === 'See partners' ? <span className={`${first ? 'btn' : 'btn2'} grid place-items-center group-hover:bg-act group-hover:text-white`}>See who can take it</span>
                       : <span className={`text-xl font-semibold ${p.done ? 'text-[#2e7d32]' : u.lines.length ? '' : 'text-bad'}`}>{p.done && '✓ '}{p.text}<span className="ml-4 font-normal text-act underline underline-offset-4">Open</span></span>}
                   </button>
@@ -146,12 +146,12 @@ export function Food({ u, plan, data, offers, statusOf, sentText, claude, action
     onUndo: partnerId => { actions.onUndo(partnerId); goTo(partnerId) },
   }
   const NextFood = () => <div className="flex flex-wrap gap-4">
-    {nextFood && <button className="btn big" onClick={() => onOpen(nextFood.pallet.id)}>Next food: {plainName(nextFood.pallet.item)}</button>}
-    <button className={`${nextFood ? 'btn2' : 'btn'} big`} onClick={onBack}>See all food</button></div>
+    {nextFood && <button className="btn big" onClick={() => onOpen(nextFood.pallet.id)}>Next pallet: {plainName(nextFood.pallet.item)}</button>}
+    <button className={`${nextFood ? 'btn2' : 'btn'} big`} onClick={onBack}>See all pallets</button></div>
 
   return (
     <div>
-      <button className="link text-xl" onClick={onBack}>Back to all food</button>
+      <button className="link text-xl" onClick={onBack}>Back to all pallets</button>
       <div className="mt-2 grid items-start gap-6 lg:grid-cols-[1fr_25rem]">
         <div className="flex items-start gap-5 sm:gap-8">
           <DayLabel date={addDays(data.today, p.daysLeft!)} />
@@ -182,13 +182,13 @@ export function Food({ u, plan, data, offers, statusOf, sentText, claude, action
         </section>
       ) : (
         <section className="mt-6 rounded-md border-4 border-ink px-4 py-6 sm:px-8">
-          <h2 ref={card} tabIndex={-1} className="text-3xl outline-none sm:text-4xl">{u.lines.length ? (u.unplacedCases ? `${casesWord(u.unplacedCases)} still ${u.unplacedCases === 1 ? 'needs' : 'need'} a partner` : progress(u, statusOf).done ? 'This food has a home' : 'You have asked everyone for this food') : u.matches.length ? 'Every partner who could take it is full' : 'No partner can take it in time'}</h2>
-          <p className="mb-5 mt-2 max-w-3xl text-xl">{u.unplacedCases === 0 ? 'Go to the next food.' : u.lines.length ? 'You have asked the best partners. Call one from the list below about the rest.' : u.matches.length ? 'They are offered as much as we think they can use. Call one from the list below and ask if they have more room.' : 'Staff need to decide where it goes.'}</p>
+          <h2 ref={card} tabIndex={-1} className="text-3xl outline-none sm:text-4xl">{u.lines.length ? (u.unplacedCases ? `${casesWord(u.unplacedCases)} still ${u.unplacedCases === 1 ? 'needs' : 'need'} a partner` : progress(u, statusOf).done ? 'This pallet has a home' : 'You have asked everyone for this pallet') : u.matches.length ? 'Every partner who could take it is full' : 'No partner can take it in time'}</h2>
+          <p className="mb-5 mt-2 max-w-3xl text-xl">{u.unplacedCases === 0 ? 'Go to the next pallet.' : u.lines.length ? 'You have asked the best partners. Call one from the list below about the rest.' : u.matches.length ? 'They are offered as much as we think they can use. Call one from the list below and ask if they have more room.' : 'Staff need to decide where it goes.'}</p>
           <NextFood />
         </section>
       )}
 
-      {rest.length > 0 && <section className="mt-10"><h2 className="text-2xl">{line ? 'Also for this food' : 'Who we asked'}</h2>
+      {rest.length > 0 && <section className="mt-10"><h2 className="text-2xl">{line ? 'Also for this pallet' : 'Who we asked'}</h2>
         <ul className="mt-2 border-t-2 border-ink">{rest.map(l => {
           const s = statusOf(l.partnerId)
           return <li key={l.partnerId} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-line py-3">
@@ -197,7 +197,7 @@ export function Food({ u, plan, data, offers, statusOf, sentText, claude, action
 
       {spare.length > 0 && !progress(u, statusOf).done && <details className="mt-6" open={!u.lines.length}><summary className="link inline-flex items-center text-xl">{spare.length} {u.lines.length ? 'more ' : ''}{spare.length === 1 ? 'partner' : 'partners'} {u.unplacedCases ? 'to call' : 'if someone says no'}</summary>
         <ul className="mt-2 grid gap-2">{spare.map(m => <li key={m.partner.id}><b>{partnerName(m.partner.id)}</b>, {m.partner.town}. {m.reasons[0]}.</li>)}</ul></details>}
-      {!p.posted && <p className="mt-6">This food is not on the ordering portal, so partners cannot see it there.</p>}
+      {!p.posted && <p className="mt-6">This pallet is not on the ordering portal, so partners cannot see it there.</p>}
       {older > 0 && <p className="mt-2">Take this one before the older {older === 1 ? 'pallet' : `${older} pallets`} of the same food. {older === 1 ? 'It keeps' : 'They keep'} longer.</p>}
     </div>
   )

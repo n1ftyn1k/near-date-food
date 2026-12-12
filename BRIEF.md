@@ -19,7 +19,7 @@ Checked in a browser at 1280 and 390 px.
 
 **Redesigned at noon for operations staff:** day tiles, one partner and one main button at a time, a pallet drawing that turns green,
 "Next food" at the end. Checked on laptop, phone and keyboard only.
-Then step 1 "Open lists" was added, the four steps were numbered, and a separate Fable review led to one blue "next" button per screen.
+Then step 1 "Open lists" was added, the four steps were numbered, and a separate Fable review led to one blue "next" button per screen. Counts now say "pallets", not "foods": Saturday has 8 pallets but 5 different foods.
 
 **Not checked:** no one from operations has tried it yet, and the download buttons inside the published Claude page.
 

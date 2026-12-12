@@ -6,12 +6,12 @@
 
 ## In one line
 
-For operations staff at the food bank: pick a food that must go out soon, see the top partners who can take it and why, and
-copy a message that is already written.
+For operations staff at the food bank: pick a pallet that must go out soon, see the top partners who can take it and why, and
+copy a message that is already written. It is a React app, built into one web page that opens with a double-click.
 
-![The tool's first screen: two foods must go out today, with a colored tile for each day](docs/screenshot.png)
+![The tool's first screen: two pallets must go out today, with a colored tile for each day](docs/screenshot.png)
 
-![One food, one partner at a time: the reasons, one main button, and a drawing of the pallet that turns green as partners say yes](docs/screenshot-partner.png)
+![One pallet, one partner at a time: the reasons, one main button, and a drawing of the pallet that turns green as partners say yes](docs/screenshot-partner.png)
 
 ## Who it's for
 
@@ -22,20 +22,23 @@ list comes out whoever is in that morning.
 
 ## What it does
 
-1. **What must move.** Reads the morning pallet export and lists food with three days or less left, soonest first. Food
-   past its date is never offered. It is listed as waste to take out, after a person checks the label.
-2. **Who can take it.** Pick a food and see up to three partners, best first, with the reasons ticked: open in time, can store
+The tool has four numbered screens, with one clear next step on each.
+
+1. **Open lists.** Staff open the morning's files. The tool ticks off each list and says which are still missing.
+2. **Move food.** It lists every pallet with three days or less left, soonest first. Food past its date is never offered. It is
+   listed as waste to take out, after a person checks the label. Pick a pallet and see up to three partners, best first, with the reasons ticked: open in time, can store
    it, can get it, and on the food bank's list of partners who take extra food.
-3. **The offers.** One message per partner. Claude can rewrite it in English or Spanish, and can read a long reply
-   and fill in the cases. Staff click yes, only some, or no. If a partner says no, the food goes to the next partner.
-4. **The dock sheet.** A page to print for the dock, and a spreadsheet of the whole plan.
+   Each partner gets one message, ready to copy. Claude can make it friendlier or write it in Spanish.
+3. **Answers.** Staff click yes, only some, or no. Claude can read a long reply and fill in the cases. If a partner says no,
+   the food goes to the next partner.
+4. **Print sheet.** A page to print for the dock, and a spreadsheet of the whole plan.
 
 On the sample morning, 34 pallets (22,281 lb) must move by Monday. The tool finds 42 partners who could take
 20,333 lb. The other 1,948 lb is shown as still needing a home.
 
 ### One morning, step by step
 
-![Eleven numbered steps across four columns: office staff, the web page, Claude, and the partner and dock](docs/workflow.svg)
+![Eleven numbered steps on four screens, across four columns: operations staff, the web page, Claude, and the partner and dock](docs/workflow.svg)
 
 Email stays outside the tool. Staff send each offer from their own email, then click what the partner said.
 
@@ -61,6 +64,8 @@ partner can take, the tool uses that. If not, it guesses 10 lb per household. Th
 
 ### Questions people ask
 
+- **Is it a real app?** Yes. It is a React app, written in TypeScript and built into one HTML file. There is nothing to install.
+- **Does it count foods or pallets?** Pallets. The same food can be on two pallets, so each row also shows the shelf location.
 - **Is there a database?** No. The files are opened fresh each morning. Decisions are saved only in that browser on that computer.
 - **Is there an API or a server?** No. It is one web page. Claude is reached through the user's own Claude sign-in, so there is no
   API key.
@@ -83,7 +88,7 @@ It is a working first version, not a finished product. It has only run on invent
 1. Download [`near-date-food.html`](near-date-food.html) (use the "Download raw file" button).
 2. Double-click it. It opens in your browser. There is nothing to install.
 3. **Open lists.** Click **Try it with sample lists**, then follow the blue button on each screen.
-4. **Move food.** Pick a food. The tool names the best partner and says why. Click **Show me the message**, then
+4. **Move food.** Pick a day, then a pallet. The tool names the best partner and says why. Click **Show me the message**, then
    **Copy this message**.
 5. **Answers.** Click what the partner said: **Yes, all of it**, **Only some** or **No**. The drawing of the pallet turns green as
    cases are placed.
@@ -118,7 +123,20 @@ by someone signed in to Claude.
 
 ## How it works
 
-![Exports go into one web page in the browser, which applies the rules, asks Claude for wording, checks the answer, and produces a message, a paper sheet and a spreadsheet](docs/architecture.svg)
+![Exports go into a React app in the browser, which applies the rules, asks Claude for wording, checks the answer, and produces a message, a paper sheet and a spreadsheet](docs/architecture.svg)
+
+### What it is built with
+
+| Part | What we used |
+|---|---|
+| Screens | React 19 and TypeScript, styled with Tailwind CSS 4 |
+| Reading the files | Papa Parse, a CSV reader |
+| Rules and counting | Plain TypeScript functions, kept apart from the screens, with 31 Vitest tests |
+| Build | Vite, with a plugin that packs everything into one HTML file |
+| Claude | Runs when the page is opened as a Claude artifact, on the user's own account |
+| Saved work | The browser's own storage, on that computer only |
+
+### Who does what
 
 Plain code does the counting, ranking and matching, so the same files always give the same list. Claude does the two jobs
 that need language: rewriting an offer, and reading a free-text reply such as "about 8 of the deli meals but no berries".
@@ -157,7 +175,13 @@ npm test
 npm run build   # makes app/dist/index.html, the same file as near-date-food.html
 ```
 
-The rules are in `app/src/logic/plan.ts`. The messages and the checks on Claude are in `app/src/logic/offers.ts`.
+| Where | What is there |
+|---|---|
+| `app/src/logic/plan.ts` | The rules: which pallets, which partners, how many cases |
+| `app/src/logic/offers.ts` | The messages, and the checks on what Claude writes |
+| `app/src/claude.ts` | The call to Claude |
+| `app/src/Start.tsx`, `Foods.tsx`, `Offers.tsx`, `Sheet.tsx` | The four screens, in order |
+| `data/organisers`, `data/sample` | The invented data |
 
 ## Team
 
