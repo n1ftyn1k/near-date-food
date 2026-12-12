@@ -67,5 +67,6 @@ test('after an answer, staff see what was taken and what is free again', () => {
   expect(answerNote('P-067', lines(15), lines(14))).toBe('Saved. Partner 067 takes 14 of 15 cases. 1 case is free for another partner.')
   expect(answerNote('P-067', lines(15), [])).toBe('Saved. Partner 067 said no. 15 cases are free for another partner.')
   expect(answerNote('P-067', lines(8, 9), lines(8, 9))).toBe('Saved. Partner 067 takes all 17 cases from 2 pallets.')
+  expect(answerNote('P-067', lines(8, 9), [])).toBe('Saved. Partner 067 said no. 17 cases from 2 pallets are free for another partner.')
   expect(answerNote('P-049', lines(1), lines(1))).toBe('Saved. Partner 049 takes 1 case.')
 })
